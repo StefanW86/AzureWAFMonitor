@@ -1,0 +1,64 @@
+﻿BeforeAll {
+    . "$PSScriptRoot/../../src/ps/Protect-WafValue.ps1"
+    . "$PSScriptRoot/../../src/ps/Get-WafFpScore.ps1"
+    . "$PSScriptRoot/../../src/ps/Get-WafRuleGroup.ps1"
+    . "$PSScriptRoot/../../src/ps/Format-WafHcl.ps1"
+    . "$PSScriptRoot/../../src/ps/Get-WafExclusionSuggestion.ps1"
+    . "$PSScriptRoot/../../src/ps/ConvertTo-WafCandidate.ps1"
+
+    $row = {
+        param($RuleId, $RuleGroup, $MatchVar, $SelectorKey, $Ips, [string[]]$IpList, [string[]]$SampleValues)
+        [pscustomobject]@{
+            Policy = 'waf-pol-a'; Gateway = 'agw-a'; RuleSetType = 'OWASP'; RuleSetVersion = '3.2'; RuleId = $RuleId
+            RuleGroup = $RuleGroup; MatchVar = $MatchVar; SelectorKey = $SelectorKey; Events = 12; Requests = 10
+            BlockedRequests = 3; Ips = $Ips; Uris = 2; Hosts = 1; ActiveHours = 4; Selectors = 1
+            SampleValues = $SampleValues; SampleUris = [string[]]@('/search', '/list'); IpList = $IpList
+        }
+    }
+    $candidates = @(
+        & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
+        & $row '920230' '' 'ARGS' 'q' 60 @('10.0.0.1', '10.0.0.2') @('%2541' * 20)
+    )
+    $ipRules = @(
+        [pscustomobject]@{ ClientIp = '192.0.2.66'; Rules = 40 }
+        [pscustomobject]@{ ClientIp = '10.0.0.1'; Rules = 1 }
+    )
+    $from = [datetime]::new(2026, 12, 16, 0, 0, 0, [DateTimeKind]::Utc)
+    $to = [datetime]::new(2026, 12, 16, 23, 30, 0, [DateTimeKind]::Utc)
+    $script:result = @(ConvertTo-WafCandidate -Candidates $candidates -IpRules $ipRules -From $from -To $to)
+}
+
+Describe 'ConvertTo-WafCandidate' {
+    It 'numbers candidates by descending score' {
+        @($result.id) | Should -Be @('c1', 'c2')
+        @($result.ruleId) | Should -Be @('920230', '942110')
+        $result[0].score | Should -BeGreaterThan $result[1].score
+    }
+
+    It 'resolves the rule group and suggests an exclusion' {
+        $first = $result[0]
+        $first.ruleGroup | Should -Be 'REQUEST-920-PROTOCOL-ENFORCEMENT'
+        $first.solution.kind | Should -Be 'exclusion'
+        $first.solution.hcl | Should -Match 'match_variable\s+= "RequestArgValues"'
+        $first.solution.hcl | Should -Match 'rule_group_name = "REQUEST-920-PROTOCOL-ENFORCEMENT"'
+    }
+
+    It 'rounds the range up to whole hours' {
+        $result[0].factors[2].label | Should -Be 'aktiv in 4 von 24 Stunden'
+    }
+
+    It 'counts an IP without IpRules entry as one rule' {
+        $result[0].factors[3].label | Should -Be 'Ø 1,0 Regeln je beteiligter IP'
+    }
+
+    It 'copies the row fields and shortens sample values' {
+        $first = $result[0]
+        $first.policy | Should -Be 'waf-pol-a'
+        $first.gateway | Should -Be 'agw-a'
+        $first.events | Should -Be 12
+        $first.blockedRequests | Should -Be 3
+        @($first.ipList) | Should -Be @('10.0.0.1', '10.0.0.2')
+        @($first.sampleUris) | Should -Be @('/search', '/list')
+        @($first.sampleValues) | Should -Be @(('%2541' * 8) + [char]0x2026)
+    }
+}

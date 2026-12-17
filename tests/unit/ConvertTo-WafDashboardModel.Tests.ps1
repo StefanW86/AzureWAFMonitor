@@ -1,6 +1,5 @@
 ﻿BeforeAll {
-    . "$PSScriptRoot/../../src/ps/Protect-WafValue.ps1"
-    . "$PSScriptRoot/../../src/ps/ConvertTo-WafDashboardModel.ps1"
+    Get-ChildItem -Path "$PSScriptRoot/../../src/ps/*.ps1" | ForEach-Object { . $_.FullName }
 
     $fact = {
         param($Bucket, $Action, $RuleId, $ClientIp, $UriPath, $Count)
@@ -79,7 +78,7 @@ Describe 'ConvertTo-WafDashboardModel' {
         $first.candidateId | Should -BeNullOrEmpty
     }
 
-    It 'has no candidates yet' {
+    It 'has no candidates without candidate rows' {
         @($model.candidates).Count | Should -Be 0
     }
 
@@ -91,5 +90,38 @@ Describe 'ConvertTo-WafDashboardModel' {
         $full.meta.fullValues | Should -BeTrue
         $full.meta.truncated | Should -BeFalse
         @($full.meta.gatewayFilter).Count | Should -Be 0
+    }
+}
+
+Describe 'ConvertTo-WafDashboardModel with sample data' {
+    BeforeAll {
+        $from = [datetime]::new(2026, 12, 16, 10, 0, 0, [DateTimeKind]::Utc)
+        $to = [datetime]::new(2026, 12, 17, 10, 0, 0, [DateTimeKind]::Utc)
+        $script:demo = ConvertTo-WafDashboardModel -Data (New-WafSampleData -From $from -To $to) -From $from -To $to -WorkspaceId 'Beispieldaten'
+    }
+
+    It 'contains four candidates numbered by descending score' {
+        $candidates = @($demo.candidates)
+        @($candidates.id) | Should -Be @('c1', 'c2', 'c3', 'c4')
+        @($candidates.score) | Should -Be @($candidates.score | Sort-Object -Descending)
+    }
+
+    It 'links an event with a varying selector to its candidate' {
+        $candidate = @($demo.candidates) | Where-Object { $_.selectorKey -eq 'sess_*' }
+        $linked = @($demo.events) | Where-Object { $_.selector -eq 'sess_8f3a91' }
+
+        $candidate | Should -HaveCount 1
+        $linked | Should -Not -BeNullOrEmpty
+        @($linked.candidateId | Select-Object -Unique) | Should -Be @($candidate.id)
+    }
+
+    It 'leaves events of rules without candidate unlinked' {
+        $other = @($demo.events) | Where-Object { $_.ruleId -eq '949110' } | Select-Object -First 1
+        $other.candidateId | Should -BeNullOrEmpty
+    }
+
+    It 'shortens sample values' {
+        $candidate = @($demo.candidates) | Where-Object { $_.selectorKey -eq 'sessionId' }
+        @($candidate.sampleValues) | ForEach-Object { $_ | Should -BeExactly ('eyJ1aWQiOjQ3MTEsInJvbGUiOiJjdXN0b21lciJ9' + [char]0x2026) }
     }
 }

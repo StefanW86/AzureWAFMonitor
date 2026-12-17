@@ -59,7 +59,7 @@
             $wafEvent.MatchValue = $ruleMatch.Value
             $wafEvent.Message = $ruleMatch.Message
             $events.Add($wafEvent)
-            $matchRows.Add(@{ Event = $wafEvent; SelectorKey = $ruleMatch.SelectorKey })
+            if ($ruleMatch.Candidate) { $matchRows.Add(@{ Event = $wafEvent; SelectorKey = $ruleMatch.SelectorKey }) }
         }
         $evaluation = [pscustomobject]$base
         $evaluation.Action = if ($Mode -eq 'Detection') { 'Detected' } else { 'Blocked' }
@@ -71,12 +71,12 @@
     }
     $randomTime = { $From.AddSeconds($random.NextDouble() * $seconds) }
     $match = {
-        param($RuleId, $RuleGroup, $MatchVar, $Selector, $Value, $Message, $SelectorKey = $Selector)
+        param($RuleId, $RuleGroup, $MatchVar, $Selector, $Value, $Message, $SelectorKey = $Selector, $Candidate = $true)
         @{ RuleId = $RuleId; RuleGroup = $RuleGroup; MatchVar = $MatchVar; Selector = $Selector
-            SelectorKey = $SelectorKey; Value = $Value; Message = $Message
+            SelectorKey = $SelectorKey; Value = $Value; Message = $Message; Candidate = $Candidate
         }
     }
-    $sqli = 'REQUEST-942-APPLICATION-ATTACK-SQLI'
+    $sqli = 'SQLI'
     $sqliExtras = @(
         @('942200', 'Detects MySQL comment-/space-obfuscated injections and backtick termination'),
         @('942260', 'Detects basic SQL authentication bypass attempts 2/3')
@@ -85,7 +85,7 @@
         param($Primary)
         $result = @($Primary)
         foreach ($extra in $sqliExtras | Select-Object -First $random.Next(3)) {
-            $result += & $match $extra[0] $sqli $Primary.MatchVar $Primary.Selector $Primary.Value $extra[1] $Primary.SelectorKey
+            $result += & $match $extra[0] $sqli $Primary.MatchVar $Primary.Selector $Primary.Value $extra[1] $Primary.SelectorKey $false
         }
         $result
     }
@@ -101,7 +101,7 @@
 
     # False positive: a cookie whose name varies per session.
     for ($i = 0; $i -lt 160; $i++) {
-        $selector = 'sess_{0:x4}' -f (0x1a2b + ($i % 27) * 0x111)
+        $selector = 'sess_{0:x6}' -f (0x8f3a91 + ($i % 27) * 0x111)
         $primary = & $match '942430' $sqli 'REQUEST_COOKIES' $selector "a1;b2;c3;d4;e5;f6;g7;h8;i9;j0;k1;l2;$i" `
             'Restricted SQL Character Anomaly Detection (cookies): # of special characters exceeded (12)' 'sess_*'
         & $addRequest (& $randomTime) 'agw-prod-weu' 'waf-pol-shop' 'shop.contoso.example' $shopUris[$i % 4] `
@@ -111,7 +111,7 @@
     # False positive: a partner import passes a feed URL in the query string.
     for ($i = 0; $i -lt 90; $i++) {
         $uri = "/api/v1/import?source=https://partner$($i % 5).example/feed.xml"
-        $primary = & $match '931130' 'REQUEST-931-APPLICATION-ATTACK-RFI' 'REQUEST_URI' '' $uri `
+        $primary = & $match '931130' 'RFI' 'REQUEST_URI' '' $uri `
             'Possible Remote File Inclusion (RFI) Attack: Off-Domain Reference/Link'
         & $addRequest (& $randomTime) 'agw-prod-neu' 'waf-pol-api' 'api.contoso.example' $uri `
             "198.18.0.$($i % 25 + 1)" @($primary) 'Prevention'
@@ -120,23 +120,21 @@
     # Sensitive header: its value must not appear unmasked.
     for ($i = 0; $i -lt 20; $i++) {
         $primary = & $match '942440' $sqli 'REQUEST_HEADERS' 'Authorization' `
-            "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0NzExIn0.c2lnbmF0dXJl--$i" 'SQL Comment Sequence Detected'
+            "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiI0NzExIn0.c2lnbmF0dXJl--$i" 'SQL Comment Sequence Detected' 'Authorization' $false
         & $addRequest (& $randomTime) 'agw-prod-neu' 'waf-pol-api' 'api.contoso.example' '/api/v1/orders' `
             "198.18.0.$($i % 25 + 1)" @($primary) 'Prevention'
     }
 
     # Detection-mode policy: logged only.
     for ($i = 0; $i -lt 70; $i++) {
-        $primary = & $match '920320' 'REQUEST-920-PROTOCOL-ENFORCEMENT' 'REQUEST_HEADERS' 'User-Agent' '' 'Missing User Agent Header'
+        $primary = & $match '920320' 'PROTOCOL-ENFORCEMENT' 'REQUEST_HEADERS' 'User-Agent' '' 'Missing User Agent Header' 'User-Agent' $false
         & $addRequest (& $randomTime) 'agw-prod-neu' 'waf-pol-default' 'intranet.contoso.example' '/reports' `
             "10.20.0.$($i % 12 + 1)" @($primary) 'Detection'
     }
 
     # Attacker: one IP probing 40 rules within 20 minutes.
     $groups = @{
-        '930' = 'REQUEST-930-APPLICATION-ATTACK-LFI'; '931' = 'REQUEST-931-APPLICATION-ATTACK-RFI'
-        '932' = 'REQUEST-932-APPLICATION-ATTACK-RCE'; '933' = 'REQUEST-933-APPLICATION-ATTACK-PHP'
-        '941' = 'REQUEST-941-APPLICATION-ATTACK-XSS'; '942' = $sqli; '944' = 'REQUEST-944-APPLICATION-ATTACK-JAVA'
+        '930' = 'LFI'; '931' = 'RFI'; '932' = 'RCE'; '933' = 'PHP'; '941' = 'XSS'; '942' = $sqli; '944' = 'JAVA'
     }
     $attackRules = @(
         '930100', '930110', '930120', '930130', '931100', '931110', '931120',
@@ -150,7 +148,7 @@
     for ($i = 0; $i -lt $attackRules.Count; $i++) {
         $rule = $attackRules[$i]
         $primary = & $match $rule $groups[$rule.Substring(0, 3)] 'ARGS' 'q' "../../etc/passwd<script>alert($i)</script>" `
-            "Attack pattern detected (rule $rule)"
+            "Attack pattern detected (rule $rule)" 'q' ($rule -eq '942110')
         $target = if ($i % 2) { @('agw-prod-neu', 'waf-pol-api', 'api.contoso.example') } else { @('agw-prod-weu', 'waf-pol-shop', 'shop.contoso.example') }
         & $addRequest $attackStart.AddSeconds($i * 30) $target[0] $target[1] $target[2] $attackUris[$i % 5] `
             '192.0.2.66' @($primary) 'Prevention'

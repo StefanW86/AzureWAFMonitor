@@ -39,6 +39,29 @@ Describe 'New-WafSampleData' {
         @($data.IpRules | Where-Object Rules -EQ 40) | Should -HaveCount 1
     }
 
+    It 'has exactly four candidate rows' {
+        @($data.Candidates) | Should -HaveCount 4
+    }
+
+    It 'has one attacker candidate whose IP has 40 rules' {
+        $attackerIp = ($data.IpRules | Where-Object Rules -EQ 40).ClientIp
+        @($data.Candidates | Where-Object { $_.IpList -contains $attackerIp -and $_.IpList.Count -eq 1 }) | Should -HaveCount 1
+    }
+
+    It 'uses selectors that the SelectorKey rule maps to sess_*' {
+        $selectors = @($data.Events | Where-Object { $_.Selector -like 'sess_*' } | ForEach-Object Selector | Sort-Object -Unique)
+        $selectors | ForEach-Object { $_ -replace '([0-9a-fA-F-]{6,}|\d+)$', '*' } | Sort-Object -Unique | Should -Be 'sess_*'
+    }
+
+    It 'uses DRS rule group names' {
+        $groups = @($data.Candidates.RuleGroup) + @($data.Events.RuleGroup) | Sort-Object -Unique
+        $groups | Where-Object { $_ -like 'REQUEST-*' } | Should -BeNullOrEmpty
+        ($data.Candidates | Where-Object RuleId -EQ '942100').RuleGroup | Should -Be 'SQLI'
+        ($data.Candidates | Where-Object RuleId -EQ '931130').RuleGroup | Should -Be 'RFI'
+        ($data.Events | Where-Object RuleId -EQ '920320' | Select-Object -First 1).RuleGroup | Should -Be 'PROTOCOL-ENFORCEMENT'
+        ($data.Events | Where-Object RuleId -EQ '941100' | Select-Object -First 1).RuleGroup | Should -Be 'XSS'
+    }
+
     It 'is truncated' {
         $data.TotalEvents | Should -BeGreaterThan @($data.Events).Count
         ($data.Facts | Measure-Object -Property Count -Sum).Sum | Should -Be $data.TotalEvents
