@@ -132,9 +132,9 @@
         "REQ-27"
       ],
       "model": "sonnet",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "cc78347",
+      "notes": "Review: 2/0/0. Low: README.md Fehlertabelle ohne \"-From muss vor -To liegen\" und \"-To liegt in der Zukunft\" (src/ps/Resolve-WafTimeRange.ps1:44/47); tools/New-ReleaseZip.ps1:42 Dotfile-Filter nur auf Dateinamen, nicht auf Dot-Ordner. package.json version 1.0.0 ergänzt."
     }
   ],
   "closing": {
