@@ -112,6 +112,7 @@ Describe 'ConvertTo-WafDashboardModel with sample data' {
         $candidate = @($demo.candidates) | Where-Object { $_.selectorKey -eq 'sess_*' }
         $linked = @($demo.events) | Where-Object { $_.selector -eq 'sess_8f3a91' }
 
+        $candidate | Should -HaveCount 1
         $linked | Should -Not -BeNullOrEmpty
         @($linked.candidateId | Select-Object -Unique) | Should -Be @($candidate.id)
     }
