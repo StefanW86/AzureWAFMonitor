@@ -17,7 +17,9 @@ async function drag(page, from, to) {
 test('the chart renders with a legend of the present actions', async ({ page }) => {
   await openDashboard(page, 'sample')
   await expect(canvas(page)).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Aktivität über die Zeit' })).toContainText('Bereich ziehen, um den Zeitraum zu filtern')
+  await expect(page.getByRole('region', { name: 'Aktivität über die Zeit' })).toContainText(
+    'Bereich ziehen, um den Zeitraum zu filtern',
+  )
   // ECharts draws the legend on the canvas; its entries are exposed through the aria label.
   await expect(page.locator('[_echarts_instance_]')).toHaveAttribute(
     'aria-label',
