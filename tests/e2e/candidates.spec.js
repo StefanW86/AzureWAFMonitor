@@ -151,10 +151,12 @@ test('Esc in the block dialog returns the focus to its button, or to the table h
   await page.getByRole('checkbox', { name: '942430 sess_* auswählen' }).check()
   const open = page.getByRole('button', { name: /ausgewählt · Terraform-Block anzeigen/ })
   await open.click()
+  await expect(dialog(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(open).toBeFocused()
 
   await open.click()
+  await expect(dialog(page)).toBeVisible()
   await dialog(page).getByRole('button', { name: 'Auswahl leeren' }).click()
   await page.keyboard.press('Escape')
   await expect(open).toBeDisabled()
