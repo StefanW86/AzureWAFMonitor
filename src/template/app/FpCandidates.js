@@ -58,7 +58,7 @@ export function FpCandidates({ model, state, actions }) {
         rows.length === 0
           ? html`<div class="no-match">Keine FP-Kandidaten für diese Filter</div>`
           : html`
-            <table class="candidates">
+            <table class="candidates" tabindex="-1" data-focus-fallback>
               <thead>
                 <tr>
                   <th></th><th>Score</th><th>Regel</th><th>Variable</th>
@@ -73,7 +73,10 @@ export function FpCandidates({ model, state, actions }) {
                       key=${c.id}
                       tabindex="0"
                       onClick=${() => actions.openCandidate(c.id)}
-                      onKeyDown=${(event) => event.key === 'Enter' && actions.openCandidate(c.id)}
+                      onKeyDown=${(event) =>
+                        event.target === event.currentTarget &&
+                        event.key === 'Enter' &&
+                        actions.openCandidate(c.id)}
                     >
                       <td>
                         <input

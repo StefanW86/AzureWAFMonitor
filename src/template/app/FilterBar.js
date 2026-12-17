@@ -41,7 +41,10 @@ export function FilterBar({ state, actions }) {
         return html`
           <label class="select-label">
             ${dimLabels[dim]}
-            <select value="" onChange=${(e) => e.target.value && actions.addFilter(dim, e.target.value)}>
+            <select value="" onChange=${(e) => {
+              if (e.target.value) actions.addFilter(dim, e.target.value)
+              e.target.value = ''
+            }}>
               <option value="">Alle (${values.length})</option>
               ${values.map((value) => html`<option value=${value}>${value}</option>`)}
             </select>

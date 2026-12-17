@@ -32,15 +32,21 @@ export function saveSelection(key, selection) {
 /** Terraform text of the selected candidates of one policy; the HCL comes from the model unchanged. */
 export function buildPolicyBlock(candidates, selection, policy, generatedAt) {
   const chosen = candidates.filter((c) => c.policy === policy && Object.hasOwn(selection, c.id))
-  const exclusions = chosen.filter((c) => c.solution.kind === 'exclusion')
-  const alternatives = chosen.filter((c) => c.solution.kind === 'alternatives')
+  // One policy on several gateways yields candidates with identical HCL.
+  const unique = (texts) => [...new Set(texts)]
+  const exclusions = unique(
+    chosen.filter((c) => c.solution.kind === 'exclusion').map((c) => c.solution.hcl),
+  )
+  const alternatives = unique(
+    chosen
+      .filter((c) => c.solution.kind === 'alternatives')
+      .map((c) => c.solution.alternatives[selection[c.id] ?? 0].hcl),
+  )
   const date = formatMinute(generatedAt, 'utc').slice(0, 10)
-  const parts = [
-    `# ${policy} · ${exclusions.length} Exclusions · erzeugt ${date}\n${exclusions.map((c) => c.solution.hcl).join('\n\n')}`,
-  ]
+  const header = `# ${policy} · ${exclusions.length} Exclusions · erzeugt ${date}`
+  const parts = [exclusions.length ? `${header}\n${exclusions.join('\n\n')}` : header]
   if (alternatives.length) {
-    const hcl = alternatives.map((c) => c.solution.alternatives[selection[c.id] ?? 0].hcl)
-    parts.push(`# Alternativen (nicht exkludierbare Treffer)\n${hcl.join('\n\n')}`)
+    parts.push(`# Alternativen (nicht exkludierbare Treffer)\n${alternatives.join('\n\n')}`)
   }
-  return parts.join('\n\n')
+  return parts.join(exclusions.length ? '\n\n' : '\n')
 }

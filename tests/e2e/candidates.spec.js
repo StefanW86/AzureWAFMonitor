@@ -112,3 +112,64 @@ test('the dialog link filters the dashboard by rule and policy and closes', asyn
     page.getByRole('button', { name: 'Filter Policy waf-pol-shop entfernen' }),
   ).toBeVisible()
 })
+
+test('Enter on a selection checkbox does not open the dialog', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const box = page.getByRole('checkbox', { name: '942100 sessionId auswählen' })
+  await box.focus()
+  await page.keyboard.press('Enter')
+  await expect(dialog(page)).toHaveCount(0)
+})
+
+test('without a clipboard API the copy button says so', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  )
+  await openDashboard(page, 'sample')
+  await dataRows(page).first().getByRole('cell').nth(4).click()
+  await dialog(page).getByRole('button', { name: 'Snippet kopieren' }).click()
+  await expect(
+    dialog(page).getByRole('button', { name: 'Kopieren nicht möglich – Text markieren' }),
+  ).toBeVisible()
+})
+
+test('dialogs have the widths of the design', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await dataRows(page).first().getByRole('cell').nth(4).click()
+  expect((await dialog(page).boundingBox()).width).toBe(920)
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('checkbox', { name: '942430 sess_* auswählen' }).check()
+  await page.getByRole('button', { name: /ausgewählt · Terraform-Block anzeigen/ }).click()
+  expect((await dialog(page).boundingBox()).width).toBe(1080)
+})
+
+test('Esc in the block dialog returns the focus to its button, or to the table head when it is disabled', async ({
+  page,
+}) => {
+  await openDashboard(page, 'sample')
+  await page.getByRole('checkbox', { name: '942430 sess_* auswählen' }).check()
+  const open = page.getByRole('button', { name: /ausgewählt · Terraform-Block anzeigen/ })
+  await open.click()
+  await expect(dialog(page)).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(open).toBeFocused()
+
+  await open.click()
+  await expect(dialog(page)).toBeVisible()
+  await dialog(page).getByRole('button', { name: 'Auswahl leeren' }).click()
+  await page.keyboard.press('Escape')
+  await expect(open).toBeDisabled()
+  await expect(table(page).getByRole('table')).toBeFocused()
+})
+
+test('the copy result is announced politely and the hint has its spacing', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await page.getByRole('checkbox', { name: '942430 sess_* auswählen' }).check()
+  await page.getByRole('button', { name: /ausgewählt · Terraform-Block anzeigen/ }).click()
+  await expect(dialog(page)).toContainText(
+    'der Ressource azurerm_web_application_firewall_policy für',
+  )
+  await dialog(page).getByRole('button', { name: 'Block kopieren' }).click()
+  await expect(dialog(page).locator('[aria-live="polite"]')).toHaveText('Kopiert')
+})

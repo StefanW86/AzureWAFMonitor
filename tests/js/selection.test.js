@@ -41,6 +41,32 @@ test('several exclusions are separated by a blank line', () => {
   assert.equal(block, '# P · 2 Exclusions · erzeugt 17.12.2026\nA\n\nA2')
 })
 
+test('identical HCL of one policy is printed once and counted once', () => {
+  const twoGateways = [
+    ...candidates,
+    { ...candidates[0], id: 'c7' },
+    { ...candidates[1], id: 'c8' },
+  ]
+  const block = buildPolicyBlock(
+    twoGateways,
+    { c1: null, c7: null, c3: 0, c8: 0 },
+    'P',
+    '2026-12-17T11:56:01Z',
+  )
+  assert.equal(
+    block,
+    '# P · 1 Exclusions · erzeugt 17.12.2026\nA\n\n# Alternativen (nicht exkludierbare Treffer)\nB0',
+  )
+})
+
+test('only alternatives: the header comment is not followed by a blank line', () => {
+  const block = buildPolicyBlock(candidates, { c3: 1 }, 'P', '2026-12-17T11:56:01Z')
+  assert.equal(
+    block,
+    '# P · 0 Exclusions · erzeugt 17.12.2026\n# Alternativen (nicht exkludierbare Treffer)\nB',
+  )
+})
+
 test('a stored selection survives loading and drops unknown candidates', () => {
   const store = new Map()
   globalThis.localStorage = {

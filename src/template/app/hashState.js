@@ -78,27 +78,36 @@ export function useHashState(dims) {
   }, [])
 
   const state = parseHash(hash, dims)
+  // `change` is an object or a function of the live state: two actions in one event handler
+  // must not overwrite each other, and the rendered state may be stale by then.
   const update = (change) => {
-    // Reads the live hash so that two actions in one event handler do not overwrite each other.
-    const next = formatHash({ ...parseHash(location.hash, dims), ...change })
+    const current = parseHash(location.hash, dims)
+    const next = formatHash({
+      ...current,
+      ...(typeof change === 'function' ? change(current) : change),
+    })
     history.replaceState(null, '', location.pathname + location.search + next)
     setHash(next)
   }
   const actions = {
     addFilter: (dim, value) =>
-      !state.filters[dim]?.includes(value) &&
-      update({ filters: { ...state.filters, [dim]: [...(state.filters[dim] ?? []), value] } }),
-    removeFilter: (dim, value) => update({ filters: without(state.filters, dim, value) }),
+      update(({ filters }) =>
+        filters[dim]?.includes(value)
+          ? {}
+          : { filters: { ...filters, [dim]: [...(filters[dim] ?? []), value] } },
+      ),
+    removeFilter: (dim, value) =>
+      update(({ filters }) => ({ filters: without(filters, dim, value) })),
     /** Sets the given filters ({dim: value}) in one step and closes the dialog. */
     filterAndClose: (values) =>
-      update({
+      update(({ filters }) => ({
         filters: {
-          ...state.filters,
+          ...filters,
           ...Object.fromEntries(Object.entries(values).map(([dim, value]) => [dim, [value]])),
         },
         cand: undefined,
         tx: undefined,
-      }),
+      })),
     resetFilters: () => update({ filters: {}, time: null }),
     setTimeRange: (from, to) => update({ time: from == null ? null : { from, to } }),
     setTz: (tz) => update({ tz }),

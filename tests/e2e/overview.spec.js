@@ -89,3 +89,51 @@ test('the overview fits the page without horizontal scrolling', async ({ page })
   const boxes = await tops.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().top))
   expect(new Set(boxes).size).toBe(1)
 })
+
+test('two filter actions in one event handler both take effect', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await page.evaluate(() => {
+    const click = (name) =>
+      document.querySelector(`section[aria-label="${name}"] button.top-row`).click()
+    click('Top-Regeln')
+    click('Top-Hosts')
+  })
+  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/rule:.*host:|host:.*rule:/)
+})
+
+test('a second value in a top list is added with OR and a click on a filtered value removes it', async ({
+  page,
+}) => {
+  await openDashboard(page, 'sample')
+  const rules = page.getByRole('region', { name: 'Top-Regeln' })
+  await rules.getByRole('button', { name: /942100/ }).click()
+  await expect(rules.getByRole('button', { name: /942100/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  const second = rules.getByRole('button', { pressed: false }).first()
+  const secondRule = (await second.locator('.top-label').innerText()).trim()
+  await second.click()
+  expect(decodeURIComponent(page.url())).toContain(`rule:942100,rule:${secondRule}`)
+  await expect(rules.getByRole('button', { pressed: true })).toHaveCount(2)
+
+  await rules.getByRole('button', { name: /942100/ }).click()
+  expect(decodeURIComponent(page.url())).toContain(`rule:${secondRule}`)
+  expect(page.url()).not.toContain('942100')
+})
+
+test('the selects add a value and show the placeholder again', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const select = page.locator('label.select-label', { hasText: 'Host' }).locator('select')
+  const hosts = await select.locator('option').allInnerTexts()
+  await select.selectOption({ index: 1 })
+  await expect(
+    page.getByRole('button', { name: `Filter Host ${hosts[1]} entfernen` }),
+  ).toBeVisible()
+  await expect(select).toHaveValue('')
+  await select.selectOption({ index: 2 })
+  await expect(
+    page.getByRole('button', { name: `Filter Host ${hosts[2]} entfernen` }),
+  ).toBeVisible()
+  await expect(select).toHaveValue('')
+})

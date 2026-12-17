@@ -11,6 +11,10 @@ export function Dialog({ title, onClose, width, children }) {
     return () => {
       dialog.close()
       opener?.focus?.()
+      // A disabled opener cannot take the focus back; its section names a substitute.
+      if (document.activeElement !== opener) {
+        opener?.closest('section')?.querySelector('[data-focus-fallback]')?.focus()
+      }
     }
   }, [])
 

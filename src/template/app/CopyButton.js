@@ -10,10 +10,13 @@ export function CopyButton({ text, label }) {
     return () => clearTimeout(timer)
   }, [feedback])
 
-  const copy = () =>
-    navigator.clipboard.writeText(text).then(
-      () => setFeedback('Kopiert'),
-      () => setFeedback('Kopieren nicht möglich – Text markieren'),
-    )
-  return html`<button type="button" class="button primary" onClick=${copy}>${feedback ?? label}</button>`
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setFeedback('Kopiert')
+    } catch {
+      setFeedback('Kopieren nicht möglich – Text markieren')
+    }
+  }
+  return html`<span aria-live="polite" class="copy-feedback"><button type="button" class="button primary" onClick=${copy}>${feedback ?? label}</button></span>`
 }

@@ -4,6 +4,11 @@ export function formatNumber(value) {
   return numberFormat.format(value)
 }
 
+/** Score with two decimals and a decimal comma. */
+export function formatScore(score) {
+  return score.toFixed(2).replace('.', ',')
+}
+
 const pad = (value) => String(value).padStart(2, '0')
 
 function formatDateTime(iso, zone, withSeconds) {

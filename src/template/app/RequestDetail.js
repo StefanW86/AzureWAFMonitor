@@ -1,6 +1,6 @@
 import { ActionBadge } from '#app/ActionBadge.js'
 import { Dialog } from '#app/Dialog.js'
-import { formatTime } from '#app/format.js'
+import { formatScore, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
 
 const matched = ({ matchVar, selector, value }) =>
@@ -74,7 +74,7 @@ export function RequestDetail({ model, state, actions }) {
                   ${
                     event.candidateId
                       ? html`<button type="button" class="link-button" onClick=${() => actions.openCandidate(event.candidateId)}>
-                          ${scores.get(event.candidateId)} · öffnen
+                          ${formatScore(scores.get(event.candidateId))} · öffnen
                         </button>`
                       : '–'
                   }

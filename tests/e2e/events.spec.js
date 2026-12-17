@@ -62,3 +62,12 @@ test('a click on an ip in the table filters without opening the request', async 
   ).toBeVisible()
   await expect(dialog(page)).toBeHidden()
 })
+
+test('the score of a candidate link uses the German decimal comma', async ({ page }) => {
+  await openBlockedRequest(page)
+  await expect(
+    dialog(page)
+      .getByRole('button', { name: /öffnen/ })
+      .first(),
+  ).toHaveText(/^\d,\d\d · öffnen$/)
+})
