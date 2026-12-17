@@ -83,9 +83,9 @@
         "REQ-18"
       ],
       "model": "sonnet",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "5fe63b9",
+      "notes": "Review: 2/2/0 (Kategorie-Achse ohne leere Buckets; Hervorhebung in Lücken). Fix richtet Demo-Fact-Buckets auf Epoch-Step aus. Visueller Abgleich mit Mockup nicht automatisiert."
     },
     {
       "id": "T06",
