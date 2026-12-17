@@ -1,8 +1,14 @@
 import { formatMinute } from '#app/format.js'
 import { html } from '#app/html.js'
 
-export function Header({ meta }) {
-  const range = `${formatMinute(meta.from, 'utc')} – ${formatMinute(meta.to, 'utc')} UTC`
+const zones = [
+  ['utc', 'UTC'],
+  ['local', 'Lokalzeit'],
+]
+
+export function Header({ meta, state, actions }) {
+  const { tz } = state
+  const range = `${formatMinute(meta.from, tz)} – ${formatMinute(meta.to, tz)}${tz === 'utc' ? ' UTC' : ''}`
   return html`
     <header class="header">
       <div class="header-title">
@@ -14,9 +20,18 @@ export function Header({ meta }) {
           <h1>WAF Monitor</h1>
           <div class="header-meta">
             Workspace <span class="mono">${meta.workspaceId}</span> · ${range} · erzeugt${' '}
-            ${formatMinute(meta.generatedAt, 'utc')}
+            ${formatMinute(meta.generatedAt, tz)}
           </div>
         </div>
+      </div>
+      <div class="segmented" role="group" aria-label="Zeitzone">
+        ${zones.map(
+          ([zone, label]) => html`
+            <button type="button" aria-pressed=${tz === zone} onClick=${() => actions.setTz(zone)}>
+              ${label}
+            </button>
+          `,
+        )}
       </div>
     </header>
   `

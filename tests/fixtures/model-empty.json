@@ -11,8 +11,26 @@
     "fullValues": false,
     "gatewayFilter": []
   },
-  "dims": { "action": [], "rule": [], "ip": [], "host": [], "uri": [], "gateway": [], "policy": [] },
-  "facts": { "t": [], "action": [], "rule": [], "ip": [], "host": [], "uri": [], "gateway": [], "policy": [], "n": [] },
+  "dims": {
+    "action": [],
+    "rule": [],
+    "ip": [],
+    "host": [],
+    "uri": [],
+    "gateway": [],
+    "policy": []
+  },
+  "facts": {
+    "t": [],
+    "action": [],
+    "rule": [],
+    "ip": [],
+    "host": [],
+    "uri": [],
+    "gateway": [],
+    "policy": [],
+    "n": []
+  },
   "events": [],
   "candidates": []
 }

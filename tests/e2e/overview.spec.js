@@ -20,7 +20,9 @@ test('a click on a top list row filters, survives a reload and can be removed', 
   page,
 }) => {
   await openDashboard(page, 'sample')
-  const row = page.getByRole('region', { name: 'Top-Regeln' }).getByRole('button', { name: /942100/ })
+  const row = page
+    .getByRole('region', { name: 'Top-Regeln' })
+    .getByRole('button', { name: /942100/ })
   const box = await row.boundingBox()
   // Right of the text, on the bar.
   await page.mouse.click(box.x + box.width * 0.6, box.y + box.height / 2)

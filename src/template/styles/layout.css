@@ -1,0 +1,80 @@
+.panel {
+  background: #111833;
+  border: 1px solid #1e2a4a;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid #1e2a4a;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segmented button {
+  background: #111833;
+  color: var(--muted);
+  border: 0;
+  padding: 7px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: #1d2a52;
+  color: #c3d4ff;
+}
+
+.banner {
+  background: #2a2108;
+  border: 1px solid #6b5212;
+  color: #f5d48a;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.button,
+.link-button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.button {
+  background: #1d2a52;
+  border: 1px solid #33467d;
+  color: #c3d4ff;
+  border-radius: 8px;
+  padding: 6px 12px;
+}
+
+.link-button {
+  background: none;
+  border: 0;
+  color: #7fb0ff;
+  padding: 4px 6px;
+}
+
+.no-match {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  padding: 12px;
+}
+
+.empty ol {
+  padding-left: 20px;
+  line-height: 1.7;
+}
+
+.empty p {
+  color: var(--muted);
+}
