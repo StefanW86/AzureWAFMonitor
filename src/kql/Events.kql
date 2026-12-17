@@ -1,0 +1,4 @@
+WafEvents
+| top {{TOP}} by TimeGenerated desc
+| project TimeGenerated, Action, RuleId, RuleGroup, ClientIp, Host, Uri, Gateway, Policy, TransactionId,
+    MatchVar, Selector, MatchValue, Message, AnomalyScore, RuleSetType, RuleSetVersion

@@ -1,0 +1,2 @@
+WafMatches
+| summarize Rules=dcount(RuleId) by ClientIp

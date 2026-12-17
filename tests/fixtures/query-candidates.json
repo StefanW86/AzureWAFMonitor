@@ -1,0 +1,23 @@
+[
+  {
+    "Policy": "waf-pol-shop",
+    "Gateway": "agw-prod-weu",
+    "RuleSetType": "Microsoft_DefaultRuleSet",
+    "RuleSetVersion": "2.1",
+    "RuleId": "942100",
+    "RuleGroup": "",
+    "MatchVar": "REQUEST_COOKIES",
+    "SelectorKey": "sessionId",
+    "Events": "12",
+    "Requests": "10",
+    "BlockedRequests": "9",
+    "Ips": "4",
+    "Uris": "2",
+    "Hosts": "1",
+    "ActiveHours": "3",
+    "Selectors": "1",
+    "SampleValues": "[\"a\",\"b\"]",
+    "SampleUris": "[\"/checkout\"]",
+    "IpList": "[\"203.0.113.1\",\"203.0.113.2\",\"203.0.113.3\",\"203.0.113.4\"]"
+  }
+]

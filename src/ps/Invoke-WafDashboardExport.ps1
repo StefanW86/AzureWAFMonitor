@@ -60,7 +60,9 @@
         $data = New-WafSampleData -From $range.From -To $range.To -MaxEvents $MaxEvents
         $workspace = 'Beispieldaten'
     } else {
-        throw 'Live-Abfrage noch nicht implementiert'
+        Test-WafPrerequisite
+        $workspace = "$WorkspaceId"
+        $data = Get-WafLogData -WorkspaceId $workspace -From $range.From -To $range.To -GatewayName $GatewayName -MaxEvents $MaxEvents
     }
 
     $model = ConvertTo-WafDashboardModel -Data $data -From $range.From -To $range.To -WorkspaceId $workspace `

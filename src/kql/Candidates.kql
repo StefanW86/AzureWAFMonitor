@@ -1,0 +1,7 @@
+let blocked = WafEvents | where Action == "Blocked" | distinct TransactionId;
+WafMatches
+| summarize Events=count(), Requests=dcount(TransactionId), BlockedRequests=dcountif(TransactionId, TransactionId in (blocked)),
+    Ips=dcount(ClientIp), Uris=dcount(UriPath), Hosts=dcount(Host), ActiveHours=dcount(bin(TimeGenerated, 1h)),
+    Selectors=dcount(Selector), SampleValues=make_set(MatchValue, 3), SampleUris=make_set(UriPath, 5),
+    IpList=make_set(ClientIp, 1000)
+    by Policy, Gateway, RuleSetType, RuleSetVersion, RuleId, RuleGroup, MatchVar, SelectorKey
