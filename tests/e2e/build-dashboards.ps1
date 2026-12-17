@@ -14,3 +14,7 @@ $root = Resolve-Path -Path "$PSScriptRoot/../.."
 
 & "$root/Export-WafDashboard.ps1" -SampleData -OutputPath "$root/.e2e/sample.html" | Out-Null
 if ($LASTEXITCODE) { throw "Export-WafDashboard.ps1 fehlgeschlagen (Exit $LASTEXITCODE)." }
+
+. "$root/src/ps/New-WafDashboardHtml.ps1"
+$empty = Get-Content -Raw -Path "$root/tests/fixtures/model-empty.json" | ConvertFrom-Json -AsHashtable
+New-WafDashboardHtml -Model $empty -OutputPath "$root/.e2e/empty.html" | Out-Null

@@ -1,0 +1,18 @@
+{
+  "meta": {
+    "workspaceId": "Leer",
+    "from": "2026-12-16T11:30:00Z",
+    "to": "2026-12-17T11:30:00Z",
+    "generatedAt": "2026-12-17T11:30:10Z",
+    "stepMinutes": 15,
+    "totalEvents": 0,
+    "embeddedEvents": 0,
+    "truncated": false,
+    "fullValues": false,
+    "gatewayFilter": []
+  },
+  "dims": { "action": [], "rule": [], "ip": [], "host": [], "uri": [], "gateway": [], "policy": [] },
+  "facts": { "t": [], "action": [], "rule": [], "ip": [], "host": [], "uri": [], "gateway": [], "policy": [], "n": [] },
+  "events": [],
+  "candidates": []
+}
