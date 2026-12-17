@@ -105,10 +105,18 @@
 
     $facts = & $convert (& $sliced 'Facts' @{ STEP = "$($step)m" }) 'Count'
     $events = & $convert (& $sliced 'Events' @{} $MaxEvents) 'AnomalyScore'
-    $candidates = & $convert (& $query 'Candidates' $From $To).Rows `
+    $whole = {
+        param([string]$Name)
+        $result = & $query $Name $From $To
+        if ($result.Truncated) {
+            throw ('Zu viele Daten für die FP-Auswertung im Zeitraum {0:yyyy-MM-dd HH:mm:ss} – {1:yyyy-MM-dd HH:mm:ss} UTC; bitte Zeitraum oder -GatewayName eingrenzen' -f $From, $To)
+        }
+        , $result.Rows
+    }
+    $candidates = & $convert (& $whole 'Candidates') `
         'Events', 'Requests', 'BlockedRequests', 'Ips', 'Uris', 'Hosts', 'ActiveHours', 'Selectors' `
         'SampleValues', 'SampleUris', 'IpList'
-    $ipRules = & $convert (& $query 'IpRules' $From $To).Rows 'Rules'
+    $ipRules = & $convert (& $whole 'IpRules') 'Rules'
 
     $total = [long]0
     foreach ($row in $facts) {

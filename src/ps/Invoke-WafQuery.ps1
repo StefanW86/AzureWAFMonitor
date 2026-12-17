@@ -4,7 +4,7 @@
         Runs one KQL query against Log Analytics.
     .DESCRIPTION
         Retries transient failures and turns access errors into German messages. Returns the rows
-        and whether Log Analytics truncated the result (partial error or the 500,000-row limit).
+        and whether Log Analytics truncated the result (partial error other than a missing table, or the 500,000-row limit).
         A query on a workspace without any WAF table returns no rows.
     .PARAMETER WorkspaceId
         Log Analytics workspace ID.
@@ -47,6 +47,6 @@
     $rows = @([System.Linq.Enumerable]::ToArray($response.Results))
     [pscustomobject]@{
         Rows      = $rows
-        Truncated = $null -ne $response.Error -or $rows.Count -eq 500000
+        Truncated = ($null -ne $response.Error -and -not (Test-WafQueryErrorIgnorable -QueryError $response.Error)) -or $rows.Count -eq 500000
     }
 }
