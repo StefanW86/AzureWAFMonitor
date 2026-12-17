@@ -35,3 +35,12 @@ test('formatHash produces a hash that parseHash reads back', () => {
 test('formatHash is empty for the default state', () => {
   assert.equal(formatHash({ filters: {}, time: null, tz: 'utc' }), '')
 })
+
+test('parseHash drops parts with invalid percent-encoding and keeps valid ones', () => {
+  assert.deepEqual(parseHash('#f=rule:%E0%A4%A,ip:1.2.3.4&cand=%E0%A4%A&tx=t1', dims), {
+    filters: { ip: ['1.2.3.4'] },
+    time: null,
+    tz: 'utc',
+    tx: 't1',
+  })
+})
