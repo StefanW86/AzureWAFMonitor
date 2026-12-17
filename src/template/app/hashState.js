@@ -1,12 +1,21 @@
 import { useEffect, useState } from 'preact/hooks'
 
+/** Returns null for invalid percent-encoding instead of throwing. */
+function decode(text) {
+  try {
+    return decodeURIComponent(text)
+  } catch {
+    return null
+  }
+}
+
 function parseFilters(text, dims) {
   const filters = {}
   for (const part of text.split(',')) {
     const separator = part.indexOf(':')
     const dim = part.slice(0, separator)
-    const value = decodeURIComponent(part.slice(separator + 1))
-    if (!Object.hasOwn(dims, dim) || !dims[dim].includes(value)) continue
+    const value = decode(part.slice(separator + 1))
+    if (value === null || !Object.hasOwn(dims, dim) || !dims[dim].includes(value)) continue
     filters[dim] ??= []
     if (!filters[dim].includes(value)) filters[dim].push(value)
   }
@@ -34,7 +43,8 @@ export function parseHash(hash, dims) {
     tz: params.tz === 'local' ? 'local' : 'utc',
   }
   for (const key of ['cand', 'tx']) {
-    if (params[key]) state[key] = decodeURIComponent(params[key])
+    const value = params[key] && decode(params[key])
+    if (value) state[key] = value
   }
   return state
 }
