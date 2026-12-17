@@ -23,6 +23,22 @@ Describe 'New-ReleaseZip' {
         $names | Where-Object { $_ -match '^AzureWAFMonitor/(tests|tools|node_modules|docs)/|/\.|\\' } | Should -BeNullOrEmpty
     }
 
+    It 'leaves out files in dot folders below src' {
+        $repo = Join-Path $TestDrive 'repo'
+        $null = New-Item -Path (Join-Path $repo 'tools'), (Join-Path $repo 'src/.hidden'), (Join-Path $repo 'src/ps') -ItemType Directory
+        Copy-Item -Path $script:script -Destination (Join-Path $repo 'tools')
+        Set-Content -Path (Join-Path $repo 'package.json') -Value '{"version":"0.0.1"}'
+        foreach ($name in 'Export-WafDashboard.ps1', 'README.md', 'src/ps/a.ps1', 'src/.hidden/secret.txt') {
+            Set-Content -Path (Join-Path $repo $name) -Value 'x'
+        }
+
+        $path = & (Join-Path $repo 'tools/New-ReleaseZip.ps1') -OutputDirectory (Join-Path $TestDrive 'dist')
+
+        $names = Get-ZipEntryName -Path $path
+        $names | Should -Contain 'AzureWAFMonitor/src/ps/a.ps1'
+        $names | Should -Not -Contain 'AzureWAFMonitor/src/.hidden/secret.txt'
+    }
+
     It 'rejects an invalid version' {
         { & $script:script -Version 'abc' -OutputDirectory $TestDrive } | Should -Throw
     }

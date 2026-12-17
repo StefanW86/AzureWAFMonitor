@@ -63,3 +63,16 @@ Describe 'New-WafDashboardHtml' {
         $html | Should -Match '#0b1020'
     }
 }
+
+Describe 'New-WafDashboardHtml with HTML comment sequences in the data' {
+    It 'keeps angle brackets and ampersands out of the embedded JSON and round-trips them' {
+        $value = '/x<!--<script>&amp;'
+        $model.events = @([ordered]@{ t = '2026-12-16T09:16:07Z'; message = $value })
+        $file = New-WafDashboardHtml -Model $model -OutputPath 'TestDrive:/out/e.html'
+        $script:html = [IO.File]::ReadAllText($file.FullName)
+
+        $json = [regex]::Match($html, '<script id="waf-data" type="application/json">(.*?)</script>', 'Singleline').Groups[1].Value
+        $json | Should -Not -Match '[<>&]'
+        @((Get-ScriptJson 'id="waf-data" type="application/json"').events)[0].message | Should -BeExactly $value
+    }
+}
