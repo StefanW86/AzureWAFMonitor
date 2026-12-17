@@ -31,9 +31,9 @@
         "REQ-07"
       ],
       "model": "opus",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "622c918",
+      "notes": "Review: 2/2/0 (PartialError fehlender Tabelle galt als Kürzung; Candidates/IpRules ohne Kürzungsprüfung). Low: src/ps/Get-WafLogData.ps1:83 Halbierung bis 2,8 min statt Abbruch bei 5 min; src/ps/Invoke-WafQuery.ps1:49 -MaxEvents 500000 gilt als Kürzung. KQL ungeprüft gegen echten Workspace (kein WAF_TEST_WORKSPACE_ID)."
     },
     {
       "id": "T03",
@@ -99,9 +99,9 @@
         "REQ-23"
       ],
       "model": "sonnet",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "3b39ed6",
+      "notes": "Review: 0/0/0. hashState.update() liest location.hash (aufeinanderfolgende Actions)."
     },
     {
       "id": "T07",
@@ -117,9 +117,9 @@
         "REQ-26"
       ],
       "model": "sonnet",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "ce6a102",
+      "notes": "Review: 3/0/0. Low: src/template/app/FpCandidates.js:76 Enter auf Checkbox bubbelt zur Zeile und öffnet Dialog; src/template/app/CopyButton.js:15 ohne navigator.clipboard synchroner TypeError statt Rückmeldung; src/template/app/selection.js:41 Kopf \"0 Exclusions\" bei nur Alternativen. Testfall erste Zeile 942430 statt 942100 (Demo-Score belegt)."
     },
     {
       "id": "T08",
