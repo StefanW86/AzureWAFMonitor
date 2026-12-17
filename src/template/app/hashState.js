@@ -89,6 +89,16 @@ export function useHashState(dims) {
       !state.filters[dim]?.includes(value) &&
       update({ filters: { ...state.filters, [dim]: [...(state.filters[dim] ?? []), value] } }),
     removeFilter: (dim, value) => update({ filters: without(state.filters, dim, value) }),
+    /** Sets the given filters ({dim: value}) in one step and closes the dialog. */
+    filterAndClose: (values) =>
+      update({
+        filters: {
+          ...state.filters,
+          ...Object.fromEntries(Object.entries(values).map(([dim, value]) => [dim, [value]])),
+        },
+        cand: undefined,
+        tx: undefined,
+      }),
     resetFilters: () => update({ filters: {}, time: null }),
     setTimeRange: (from, to) => update({ time: from == null ? null : { from, to } }),
     setTz: (tz) => update({ tz }),

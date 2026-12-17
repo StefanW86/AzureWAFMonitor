@@ -78,3 +78,8 @@
 .empty p {
   color: var(--muted);
 }
+
+.segmented button[aria-selected="true"] {
+  background: #1d2a52;
+  color: #c3d4ff;
+}
