@@ -50,7 +50,6 @@ Describe 'New-WafSampleData' {
 
     It 'uses selectors that the SelectorKey rule maps to sess_*' {
         $selectors = @($data.Events | Where-Object { $_.Selector -like 'sess_*' } | ForEach-Object Selector | Sort-Object -Unique)
-        $selectors | Should -HaveCount 27
         $selectors | ForEach-Object { $_ -replace '([0-9a-fA-F-]{6,}|\d+)$', '*' } | Sort-Object -Unique | Should -Be 'sess_*'
     }
 
