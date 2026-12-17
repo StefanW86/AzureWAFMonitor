@@ -4,7 +4,8 @@
         Converts query rows into the dashboard model embedded in the HTML.
     .DESCRIPTION
         Builds meta, the dimension lists, the column-wise facts (indices into the dimensions,
-        buckets as epoch minutes) and the event list with protected matched values.
+        buckets as epoch minutes), the rated candidates and the event list with protected
+        matched values, each event linked to its candidate.
     .PARAMETER Data
         Query rows: Facts, Candidates, IpRules, Events, TotalEvents and Step (minutes).
     .PARAMETER From
@@ -67,8 +68,23 @@
         $facts.n.Add([long]$row.Count)
     }
 
+    $candidates = @(ConvertTo-WafCandidate -Candidates @($Data.Candidates) -IpRules @($Data.IpRules) -From $From -To $To `
+            -IncludeFullValues:$IncludeFullValues)
+    # Ordinal keys: KQL compares case-sensitively. The highest-scored candidate wins across gateways.
+    $candidateIds = [System.Collections.Generic.Dictionary[string, string]]::new()
+    foreach ($candidate in $candidates) {
+        $key = "$($candidate.policy)|$($candidate.ruleId)|$($candidate.matchVar)|$($candidate.selectorKey)"
+        if (-not $candidateIds.ContainsKey($key)) {
+            $candidateIds[$key] = $candidate.id
+        }
+    }
+
     $events = [System.Collections.Generic.List[object]]::new()
     foreach ($row in $Data.Events) {
+        # Same selector normalization as the candidate query.
+        $selectorKey = [string]$row.Selector -replace '([0-9a-fA-F-]{6,}|\d+)$', '*'
+        $candidateId = $null
+        $null = $candidateIds.TryGetValue("$($row.Policy)|$($row.RuleId)|$($row.MatchVar)|$selectorKey", [ref]$candidateId)
         $events.Add([ordered]@{
                 t           = & $toIso $row.TimeGenerated
                 action      = $row.Action
@@ -85,7 +101,7 @@
                 value       = Protect-WafValue -Value $row.MatchValue -MatchVar $row.MatchVar -Selector $row.Selector -Full:$IncludeFullValues
                 message     = $row.Message
                 score       = $row.AnomalyScore
-                candidateId = $null
+                candidateId = $candidateId
             })
     }
 
@@ -105,7 +121,7 @@
         dims       = $dims
         facts      = $facts
         events     = $events
-        candidates = @()
+        candidates = $candidates
     }
 }
 
