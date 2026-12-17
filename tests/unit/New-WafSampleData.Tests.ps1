@@ -17,6 +17,11 @@ Describe 'New-WafSampleData' {
         $data.Facts.Bucket | Where-Object { $_ -lt $from.AddMinutes(-$data.Step) -or $_ -ge $to } | Should -BeNullOrEmpty
     }
 
+    It 'aligns the fact buckets to the step in epoch time' {
+        $epoch = [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
+        $data.Facts.Bucket | Where-Object { (($_.ToUniversalTime() - $epoch).TotalMinutes % $data.Step) -ne 0 } | Should -BeNullOrEmpty
+    }
+
     It 'contains the excludable sessionId candidate' {
         $candidate = $data.Candidates | Where-Object { $_.MatchVar -eq 'REQUEST_COOKIES' -and $_.SelectorKey -eq 'sessionId' -and $_.RuleId -eq '942100' }
         $candidate | Should -HaveCount 1

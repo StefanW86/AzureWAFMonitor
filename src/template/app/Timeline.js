@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks'
 import { formatMinute } from '#app/format.js'
 import { html } from '#app/html.js'
+import { fillSeries, selectionRange } from '#app/timeSeries.js'
 
 const actionColors = { Blocked: '#e5484d', Matched: '#d9951c', Detected: '#3b82f6' }
 const otherColor = '#8a94ad'
@@ -62,12 +63,10 @@ function buildOption(series, tz) {
 
 // Draws the selection of the time filter; null clears it.
 function showSelection(chart, series, step, time) {
-  const from = series.findIndex((bucket) => bucket.t + step > time?.from)
-  const to = series.findLastIndex((bucket) => bucket.t < time?.to)
-  const areas =
-    time && from >= 0 && to >= from
-      ? [{ brushType: 'lineX', xAxisIndex: 0, coordRange: [from - 0.5, to + 0.5] }]
-      : []
+  const range = selectionRange(series, step, time)
+  const areas = range
+    ? [{ brushType: 'lineX', xAxisIndex: 0, coordRange: [range.from - 0.5, range.to + 0.5] }]
+    : []
   chart.dispatchAction({ type: 'brush', areas })
 }
 
@@ -75,7 +74,9 @@ export function Timeline({ model, state, actions, agg }) {
   const box = useRef(null)
   const chart = useRef(null)
   const latest = useRef({})
-  latest.current = { series: agg.series, step: model.meta.stepMinutes, time: state.time, actions }
+  const { from, to, stepMinutes } = model.meta
+  const series = fillSeries(agg.series, from, to, stepMinutes)
+  latest.current = { series, step: stepMinutes, time: state.time, actions }
 
   useEffect(() => {
     const instance = echarts.init(box.current)
@@ -101,15 +102,15 @@ export function Timeline({ model, state, actions, agg }) {
   }, [])
 
   useEffect(() => {
-    chart.current.setOption(buildOption(agg.series, state.tz), true)
+    chart.current.setOption(buildOption(series, state.tz), true)
     // The brush component exists only after setOption.
     chart.current.dispatchAction({
       type: 'takeGlobalCursor',
       key: 'brush',
       brushOption: { brushType: 'lineX', brushMode: 'single' },
     })
-    showSelection(chart.current, agg.series, model.meta.stepMinutes, state.time)
-  }, [agg.series, state.tz, state.time, model.meta.stepMinutes])
+    showSelection(chart.current, series, stepMinutes, state.time)
+  }, [agg.series, state.tz, state.time, from, to, stepMinutes])
 
   return html`
     <section class="panel" aria-label="Aktivität über die Zeit">

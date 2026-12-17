@@ -160,7 +160,9 @@
 
     $factIndex = [ordered]@{}
     foreach ($wafEvent in $events) {
-        $bucket = $From.AddMinutes([math]::Floor(($wafEvent.TimeGenerated - $From).TotalMinutes / $step) * $step)
+        # Aligned to the step in epoch time, like KQL bin().
+        $bucketTicks = [long]$step * [TimeSpan]::TicksPerMinute
+        $bucket = [datetime]::new([math]::Floor($wafEvent.TimeGenerated.ToUniversalTime().Ticks / $bucketTicks) * $bucketTicks, [DateTimeKind]::Utc)
         $path = & $uriPath $wafEvent.Uri
         $key = "$($bucket.Ticks)|$($wafEvent.Action)|$($wafEvent.RuleId)|$($wafEvent.ClientIp)|$($wafEvent.Host)|$path|$($wafEvent.Gateway)|$($wafEvent.Policy)"
         if (-not $factIndex.Contains($key)) {
