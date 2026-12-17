@@ -1,0 +1,56 @@
+let DataPattern = @"found within ([A-Z_]+)(?::([^:]*))?: (.*)$";
+let DetailPattern = @" at ([A-Z_]+)(?::([^.]*))?\.?$";
+let WafEvents = union isfuzzy=true
+    (AzureDiagnostics
+    | where TimeGenerated >= {{FROM}} and TimeGenerated < {{TO}}
+    | where Category == "ApplicationGatewayFirewallLog"
+    | project TimeGenerated, _ResourceId,
+        Hostname = tostring(column_ifexists("hostname_s", "")),
+        ClientIp = tostring(column_ifexists("clientIp_s", "")),
+        RequestUri = tostring(column_ifexists("requestUri_s", "")),
+        RuleSetType = tostring(column_ifexists("ruleSetType_s", "")),
+        RuleSetVersion = tostring(column_ifexists("ruleSetVersion_s", "")),
+        RuleId = tostring(column_ifexists("ruleId_s", "")),
+        RuleGroup = tostring(column_ifexists("ruleGroup_s", "")),
+        Action = tostring(column_ifexists("action_s", "")),
+        Message = tostring(column_ifexists("Message", "")),
+        DetailedData = tostring(column_ifexists("details_data_s", "")),
+        DetailedMessage = tostring(column_ifexists("details_message_s", "")),
+        TransactionId = tostring(column_ifexists("transactionId_g", "")),
+        PolicyId = tostring(column_ifexists("policyId_s", ""))),
+    (AGWFirewallLogs
+    | where TimeGenerated >= {{FROM}} and TimeGenerated < {{TO}}
+    | project TimeGenerated, _ResourceId,
+        Hostname = tostring(Hostname),
+        ClientIp = tostring(ClientIp),
+        RequestUri = tostring(RequestUri),
+        RuleSetType = tostring(RuleSetType),
+        RuleSetVersion = tostring(RuleSetVersion),
+        RuleId = tostring(RuleId),
+        RuleGroup = "",
+        Action = tostring(Action),
+        Message = tostring(Message),
+        DetailedData = tostring(DetailedData),
+        DetailedMessage = tostring(DetailedMessage),
+        TransactionId = tostring(TransactionId),
+        PolicyId = tostring(PolicyId))
+| extend Gateway = tolower(tostring(split(_ResourceId, "/")[8]))
+{{GATEWAYFILTER}}
+| extend DataVar = extract(DataPattern, 1, DetailedData)
+| extend
+    MatchVar = iff(isnotempty(DataVar), DataVar, extract(DetailPattern, 1, DetailedMessage)),
+    Selector = iff(isnotempty(DataVar),
+        extract(DataPattern, 2, DetailedData),
+        extract(DetailPattern, 2, DetailedMessage)),
+    MatchValue = iff(isnotempty(DataVar), extract(DataPattern, 3, DetailedData), "")
+| extend
+    Host = Hostname,
+    Uri = RequestUri,
+    UriPath = tostring(split(RequestUri, "?")[0]),
+    Policy = iff(isempty(PolicyId), "(Gateway-Policy)", extract(@"([^/]*)$", 1, PolicyId)),
+    AnomalyScore = toint(extract(@"Total (Inbound )?Score: (\d+)", 2, Message)),
+    SelectorKey = replace_regex(Selector, @"([0-9a-fA-F-]{6,}|\d+)$", "*")
+| summarize take_any(*) by TransactionId, RuleId, Action, MatchVar, Selector, TimeGenerated;
+// Rule matches that can become exclusions: no anomaly evaluation, no correlation or summary rules.
+let WafMatches = WafEvents
+| where isnotempty(MatchVar) and isnull(AnomalyScore) and RuleId !in ("0", "949110", "959100") and RuleId !startswith "980";
