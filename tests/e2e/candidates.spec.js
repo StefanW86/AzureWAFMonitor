@@ -7,7 +7,9 @@ const dataRows = (page) =>
     .getByRole('row')
     .filter({ has: page.getByRole('checkbox') })
 const dialog = (page) => page.getByRole('dialog')
-const clipboard = (page) => page.evaluate(() => navigator.clipboard.readText())
+// Chromium on Windows returns the clipboard text with CRLF.
+const clipboard = async (page) =>
+  (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')
 
 test.beforeEach(async ({ context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
