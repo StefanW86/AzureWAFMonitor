@@ -1,0 +1,44 @@
+.filterbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+}
+
+.select-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+}
+
+.select-label select {
+  background: #111833;
+  color: var(--text);
+  border: 1px solid #1e2a4a;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  max-width: 220px;
+}
+
+.chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  background: #1d2a52;
+  border: 1px solid #33467d;
+  color: #c3d4ff;
+  border-radius: 999px;
+  padding: 3px 4px 3px 12px;
+}
+
+.chip button {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+  padding: 2px 6px;
+}
