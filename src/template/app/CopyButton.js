@@ -18,5 +18,5 @@ export function CopyButton({ text, label }) {
       setFeedback('Kopieren nicht möglich – Text markieren')
     }
   }
-  return html`<button type="button" class="button primary" onClick=${copy}>${feedback ?? label}</button>`
+  return html`<span aria-live="polite" class="copy-feedback"><button type="button" class="button primary" onClick=${copy}>${feedback ?? label}</button></span>`
 }

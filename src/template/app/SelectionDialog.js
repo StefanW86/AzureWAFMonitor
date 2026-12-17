@@ -20,7 +20,7 @@ export function SelectionDialog({
   const block = buildPolicyBlock(candidates, selection, policy, generatedAt)
 
   return html`
-    <${Dialog} title="Terraform-Block" onClose=${onClose} width=${1080}>
+    <${Dialog} title="Terraform-Block" onClose=${onClose} width="1080px">
       ${
         policy === undefined
           ? html`<p class="muted">Keine Kandidaten ausgewählt.</p>`
@@ -64,7 +64,7 @@ export function SelectionDialog({
                     )}
                 </ul>
                 <p class="hint">
-                  Einfügen in <code>managed_rules</code> der Ressource
+                  Einfügen in <code>managed_rules</code> der Ressource${' '}
                   <code>azurerm_web_application_firewall_policy</code> für ${policy}.
                 </p>
               </div>

@@ -58,7 +58,7 @@ export function FpCandidates({ model, state, actions }) {
         rows.length === 0
           ? html`<div class="no-match">Keine FP-Kandidaten für diese Filter</div>`
           : html`
-            <table class="candidates">
+            <table class="candidates" tabindex="-1" data-focus-fallback>
               <thead>
                 <tr>
                   <th></th><th>Score</th><th>Regel</th><th>Variable</th>

@@ -60,7 +60,7 @@ export function FpDialog({ candidate, meta, selection, onToggle, onChoose, actio
     <${Dialog}
       title=${`${candidate.policy} · ${candidate.ruleSetType} ${candidate.ruleSetVersion}`}
       onClose=${actions.closeDialog}
-      width=${920}
+      width="920px"
     >
       <div class="fp-head">
         <div>

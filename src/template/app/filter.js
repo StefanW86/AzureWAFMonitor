@@ -9,6 +9,7 @@ function topAction(actions) {
  * Aggregates the facts for the filter {filters: {dim: [value]}, time: {from, to} | null}.
  * Values of one dimension combine with OR, dimensions with AND; time is [from, to) in epoch minutes.
  * The series ignores the time range, so a selection on the chart does not shrink the chart itself.
+ * A top list ignores the filter of its own dimension, so further values can be added to it.
  */
 export function aggregate(model, { filters = {}, time = null } = {}) {
   const { dims, facts } = model
@@ -18,21 +19,31 @@ export function aggregate(model, { filters = {}, time = null } = {}) {
   ])
   const totals = { events: 0, Blocked: 0, Matched: 0, Detected: 0 }
   const counts = Object.fromEntries(TOP_DIMS.map((dim) => [dim, new Map()]))
+  const filtered = { ip: new Set(), rule: new Set() }
   const buckets = new Map()
 
   for (let i = 0; i < facts.n.length; i++) {
-    if (!allowed.every(([dim, indexes]) => indexes.has(facts[dim][i]))) continue
+    const misses = allowed.filter(([dim, indexes]) => !indexes.has(facts[dim][i]))
+    const matchesAll = misses.length === 0
+    if (!matchesAll && (misses.length > 1 || !TOP_DIMS.includes(misses[0][0]))) continue
     const n = facts.n[i]
     const t = facts.t[i]
     const action = dims.action[facts.action[i]]
-    const bucket = buckets.get(t) ?? { t, byAction: {} }
-    bucket.byAction[action] = (bucket.byAction[action] ?? 0) + n
-    buckets.set(t, bucket)
+    if (matchesAll) {
+      const bucket = buckets.get(t) ?? { t, byAction: {} }
+      bucket.byAction[action] = (bucket.byAction[action] ?? 0) + n
+      buckets.set(t, bucket)
+    }
     if (time && (t < time.from || t >= time.to)) continue
 
-    totals.events += n
-    if (action in totals) totals[action] += n
+    if (matchesAll) {
+      totals.events += n
+      if (action in totals) totals[action] += n
+      filtered.ip.add(facts.ip[i])
+      filtered.rule.add(facts.rule[i])
+    }
     for (const dim of TOP_DIMS) {
+      if (!matchesAll && misses[0][0] !== dim) continue
       const entry = counts[dim].get(facts[dim][i]) ?? { count: 0, actions: {} }
       entry.count += n
       entry.actions[action] = (entry.actions[action] ?? 0) + n
@@ -59,8 +70,8 @@ export function aggregate(model, { filters = {}, time = null } = {}) {
       blocked: totals.Blocked,
       matched: totals.Matched,
       detected: totals.Detected,
-      ips: counts.ip.size,
-      rules: counts.rule.size,
+      ips: filtered.ip.size,
+      rules: filtered.rule.size,
     },
     tops,
     series: [...buckets.values()].sort((a, b) => a.t - b.t),

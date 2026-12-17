@@ -5,6 +5,7 @@
   border-radius: 14px;
   padding: 0;
   max-width: calc(100vw - 32px);
+  box-sizing: border-box;
 }
 
 .dialog::backdrop {

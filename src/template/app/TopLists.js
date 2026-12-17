@@ -22,13 +22,14 @@ export function TopLists({ state, actions, agg }) {
         return html`
           <section class="panel" aria-label=${title}>
             <h2>${title}</h2>
-            ${entries.map(
-              (entry) => html`
+            ${entries.map((entry) => {
+              const pressed = state.filters[dim]?.includes(entry.value) ?? false
+              return html`
                 <button
                   type="button"
                   class="top-row"
-                  aria-pressed=${state.filters[dim]?.includes(entry.value) ?? false}
-                  onClick=${() => actions.addFilter(dim, entry.value)}
+                  aria-pressed=${pressed}
+                  onClick=${() => (pressed ? actions.removeFilter(dim, entry.value) : actions.addFilter(dim, entry.value))}
                 >
                   <span
                     class="top-bar"
@@ -40,8 +41,8 @@ export function TopLists({ state, actions, agg }) {
                   <span class="top-label mono" title=${entry.value}>${entry.value}</span>
                   <span class="top-count">${formatNumber(entry.count)}</span>
                 </button>
-              `,
-            )}
+              `
+            })}
           </section>
         `
       })}
