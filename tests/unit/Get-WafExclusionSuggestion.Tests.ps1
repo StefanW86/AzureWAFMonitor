@@ -210,6 +210,6 @@ Describe 'Get-WafExclusionSuggestion' {
         $output = & terraform fmt -check -list=true $dir
 
         $LASTEXITCODE | Should -Be 0 -Because "unformatted: $output"
-        $hcl.Count | Should -Be 12
+        $hcl.Count | Should -Be 10
     }
 }

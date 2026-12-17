@@ -1,6 +1,5 @@
 ﻿BeforeAll {
-    . "$PSScriptRoot/../../src/ps/Protect-WafValue.ps1"
-    . "$PSScriptRoot/../../src/ps/ConvertTo-WafDashboardModel.ps1"
+    Get-ChildItem -Path "$PSScriptRoot/../../src/ps/*.ps1" | ForEach-Object { . $_.FullName }
 
     $fact = {
         param($Bucket, $Action, $RuleId, $ClientIp, $UriPath, $Count)
@@ -79,7 +78,7 @@ Describe 'ConvertTo-WafDashboardModel' {
         $first.candidateId | Should -BeNullOrEmpty
     }
 
-    It 'has no candidates yet' {
+    It 'has no candidates without candidate rows' {
         @($model.candidates).Count | Should -Be 0
     }
 
@@ -96,7 +95,6 @@ Describe 'ConvertTo-WafDashboardModel' {
 
 Describe 'ConvertTo-WafDashboardModel with sample data' {
     BeforeAll {
-        Get-ChildItem -Path "$PSScriptRoot/../../src/ps/*.ps1" | ForEach-Object { . $_.FullName }
         $from = [datetime]::new(2026, 12, 16, 10, 0, 0, [DateTimeKind]::Utc)
         $to = [datetime]::new(2026, 12, 17, 10, 0, 0, [DateTimeKind]::Utc)
         $script:demo = ConvertTo-WafDashboardModel -Data (New-WafSampleData -From $from -To $to) -From $from -To $to -WorkspaceId 'Beispieldaten'
