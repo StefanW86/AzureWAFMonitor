@@ -112,3 +112,21 @@ test('the dialog link filters the dashboard by rule and policy and closes', asyn
     page.getByRole('button', { name: 'Filter Policy waf-pol-shop entfernen' }),
   ).toBeVisible()
 })
+
+test('Enter on a selection checkbox does not open the dialog', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const box = page.getByRole('checkbox', { name: '942100 sessionId auswählen' })
+  await box.focus()
+  await page.keyboard.press('Enter')
+  await expect(dialog(page)).toHaveCount(0)
+})
+
+test('without a clipboard API the copy button says so', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await openDashboard(page, 'sample')
+  await dataRows(page).first().getByRole('cell').nth(4).click()
+  await dialog(page).getByRole('button', { name: 'Snippet kopieren' }).click()
+  await expect(
+    dialog(page).getByRole('button', { name: 'Kopieren nicht möglich – Text markieren' }),
+  ).toBeVisible()
+})

@@ -89,3 +89,14 @@ test('the overview fits the page without horizontal scrolling', async ({ page })
   const boxes = await tops.evaluateAll((nodes) => nodes.map((n) => n.getBoundingClientRect().top))
   expect(new Set(boxes).size).toBe(1)
 })
+
+test('two filter actions in one event handler both take effect', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await page.evaluate(() => {
+    const click = (name) =>
+      document.querySelector(`section[aria-label="${name}"] button.top-row`).click()
+    click('Top-Regeln')
+    click('Top-Hosts')
+  })
+  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/rule:.*host:|host:.*rule:/)
+})
