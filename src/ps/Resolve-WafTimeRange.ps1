@@ -53,7 +53,7 @@
         $Last = '24h'
     }
     $hours = 0
-    if ($Last -match '^(\d+)([hd])$') {
+    if ($Last -match '^(\d{1,4})([hd])$') {
         $hours = [int]$Matches[1] * $(if ($Matches[2] -eq 'd') { 24 } else { 1 })
     }
     if ($hours -lt 1 -or $hours -gt 90 * 24) {

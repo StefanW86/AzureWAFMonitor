@@ -145,10 +145,11 @@ Describe 'Get-WafLogData' {
         Should -Invoke Invoke-AzOperationalInsightsQuery -Times 1 -Exactly -ParameterFilter $isFacts
     }
 
-    It 'does not treat exactly the requested number of events as truncated' {
-        $event = [pscustomobject]@{ TransactionId = 'tx'; AnomalyScore = '' }
+    # 500000 events exhaust the memory of Windows PowerShell 5.1 (pipeline copies); the logic is the same there.
+    It 'does not treat exactly the requested number of events as truncated' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
+        $eventRow = [pscustomobject]@{ TransactionId = 'tx'; AnomalyScore = '' }
         $script:full = [object[]]::new(500000)
-        [array]::Fill($script:full, $event)
+        for ($i = 0; $i -lt $script:full.Length; $i++) { $script:full[$i] = $eventRow }
         Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isEvents { New-WafQueryResponse -Rows $script:full }
 
         $data = Get-WafLogData @twoHours -MaxEvents 500000

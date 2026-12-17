@@ -46,8 +46,9 @@
 
     $styles = (Get-ChildItem -Path "$template/styles/*.css" | Sort-Object -Property Name |
             ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join "`n"
-    # "</" would end the surrounding <script> element; "<\/" is the same JSON string.
-    $data = ($Model | ConvertTo-Json -Depth 10 -Compress).Replace('</', '<\/')
+    # "<!--<script" or "</script" inside the data would derail the HTML parser; <, > and & only occur in JSON strings,
+    # so the escapes are the same strings (and identical in 5.1, which escapes them itself).
+    $data = ($Model | ConvertTo-Json -Depth 10 -Compress).Replace('<', '\u003c').Replace('>', '\u003e').Replace('&', '\u0026')
 
     # DATA last, so that placeholder text inside the data stays untouched.
     $html = [IO.File]::ReadAllText((Join-Path $template 'dashboard.html')).

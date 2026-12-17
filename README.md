@@ -62,6 +62,7 @@ Azure-Portal → Log Analytics Workspace → Übersicht → Workspace-ID.
 | `Log Analytics antwortet nicht` | Kurz warten und erneut starten; bei Dauerfehler Netzwerk und Dienststatus prüfen. |
 | `Zu viele Daten ...` | Zeitraum mit `-Last` oder `-From`/`-To` verkleinern oder mit `-GatewayName` eingrenzen. |
 | `-Last und -From/-To sind nicht kombinierbar` bzw. `-From und -To sind nur zusammen gültig` | Entweder `-Last` oder beide Parameter `-From` und `-To` verwenden. |
+| `-From muss vor -To liegen.` bzw. `-To liegt in der Zukunft.` | `-From` zeitlich vor `-To` legen und ein `-To` in der Vergangenheit oder jetzt wählen. |
 | `Ungültiger Wert für -Last` | Werte von `1h` bis `90d` verwenden, z. B. `24h` oder `7d`. |
 
 ## Keine Daten? Prüfliste

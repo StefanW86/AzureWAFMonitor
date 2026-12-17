@@ -5,7 +5,8 @@
     .DESCRIPTION
         Runs Facts and Events in time slices of at most one day (Events newest first until MaxEvents),
         Candidates and IpRules over the whole range. A truncated slice is halved and queried again
-        down to 5 minutes. Returns Facts, Candidates, IpRules, Events, TotalEvents and Step (minutes)
+        while the halves stay at least 5 minutes.
+        Returns Facts, Candidates, IpRules, Events, TotalEvents and Step (minutes)
         with numbers and make_set arrays converted from the strings Log Analytics returns.
     .PARAMETER WorkspaceId
         Log Analytics workspace ID.
@@ -38,7 +39,7 @@
     $ErrorActionPreference = 'Stop'
     $kqlDir = "$PSScriptRoot/../kql"
     $prefix = [IO.File]::ReadAllText("$kqlDir/WafEvents.kql")
-    $minSlice = [timespan]::FromMinutes(5)
+    $minHalvable = [timespan]::FromMinutes(10)
     $step = if ($To - $From -le [timespan]::FromDays(1)) { 5 } elseif ($To - $From -le [timespan]::FromDays(7)) { 60 } else { 360 }
     $gatewayFilter = ''
     if ($GatewayName) {
@@ -56,7 +57,7 @@
         foreach ($key in $Values.Keys) {
             $text = $text.Replace("{{$key}}", $Values[$key])
         }
-        Invoke-WafQuery -WorkspaceId $WorkspaceId -Query $text
+        Invoke-WafQuery -WorkspaceId $WorkspaceId -Query $text -Top ([int]$Values['TOP'])
     }
 
     # Newest slice first; a truncated slice is replaced by its two halves, the newer half first.
@@ -78,7 +79,7 @@
                 $rows.AddRange(@($result.Rows | Select-Object -First $take))
                 continue
             }
-            if ($slice.To - $slice.From -le $minSlice) {
+            if ($slice.To - $slice.From -lt $minHalvable) {
                 $range = '{0:yyyy-MM-dd HH:mm:ss} – {1:yyyy-MM-dd HH:mm:ss} UTC' -f $slice.From, $slice.To
                 throw "Zu viele Daten in $range; bitte Zeitraum oder -GatewayName eingrenzen"
             }

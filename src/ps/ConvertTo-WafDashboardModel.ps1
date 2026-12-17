@@ -73,7 +73,7 @@
     # Ordinal keys: KQL compares case-sensitively. The highest-scored candidate wins across gateways.
     $candidateIds = [System.Collections.Generic.Dictionary[string, string]]::new()
     foreach ($candidate in $candidates) {
-        $key = "$($candidate.policy)|$($candidate.ruleId)|$($candidate.matchVar)|$($candidate.selectorKey)"
+        $key = "$($candidate.gateway)|$($candidate.policy)|$($candidate.ruleId)|$($candidate.matchVar)|$($candidate.selectorKey)"
         if (-not $candidateIds.ContainsKey($key)) {
             $candidateIds[$key] = $candidate.id
         }
@@ -84,7 +84,7 @@
         # Same selector normalization as the candidate query.
         $selectorKey = [string]$row.Selector -replace '([0-9a-fA-F-]{6,}|\d+)$', '*'
         $candidateId = $null
-        $null = $candidateIds.TryGetValue("$($row.Policy)|$($row.RuleId)|$($row.MatchVar)|$selectorKey", [ref]$candidateId)
+        $null = $candidateIds.TryGetValue("$($row.Gateway)|$($row.Policy)|$($row.RuleId)|$($row.MatchVar)|$selectorKey", [ref]$candidateId)
         $events.Add([ordered]@{
                 t           = & $toIso $row.TimeGenerated
                 action      = $row.Action

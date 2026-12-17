@@ -4,7 +4,7 @@
 
 Describe 'Format-WafHcl' {
     It 'escapes control characters in <Name> strings' -TestCases @(
-        @{ Name = 'attribute'; Node = @{ Name = 'selector'; Value = "a`nb`rc`td`u{1}e`u{7f}" }; Expected = 'selector = "a\nb\rc\td\u0001e\u007f"' }
+        @{ Name = 'attribute'; Node = @{ Name = 'selector'; Value = "a`nb`rc`td$([char]1)e$([char]0x7f)" }; Expected = 'selector = "a\nb\rc\td\u0001e\u007f"' }
         @{ Name = 'array'; Node = @{ Name = 'uris'; Value = [string[]]@("/x`n}") }; Expected = 'uris = ["/x\n}"]' }
         @{ Name = 'label'; Node = @{ Name = 'block'; Labels = @("l`nx"); Body = @() }; Expected = 'block "l\nx" {' }
     ) {
