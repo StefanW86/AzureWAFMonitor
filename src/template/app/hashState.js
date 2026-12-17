@@ -79,7 +79,8 @@ export function useHashState(dims) {
 
   const state = parseHash(hash, dims)
   const update = (change) => {
-    const next = formatHash({ ...state, ...change })
+    // Reads the live hash so that two actions in one event handler do not overwrite each other.
+    const next = formatHash({ ...parseHash(location.hash, dims), ...change })
     history.replaceState(null, '', location.pathname + location.search + next)
     setHash(next)
   }

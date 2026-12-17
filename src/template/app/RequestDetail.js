@@ -1,0 +1,92 @@
+import { ActionBadge } from '#app/ActionBadge.js'
+import { Dialog } from '#app/Dialog.js'
+import { formatTime } from '#app/format.js'
+import { html } from '#app/html.js'
+
+const matched = ({ matchVar, selector, value }) =>
+  matchVar ? `${matchVar}${selector ? `:${selector}` : ''} = ${value}` : '–'
+
+function scoreLabel(events) {
+  const scored = events.filter((event) => event.score != null)
+  const blocking = scored.find((event) => event.action === 'Blocked')
+  const event = blocking ?? scored[0]
+  return (
+    event && {
+      text: `Anomaly Score ${event.score} · ${blocking ? 'blockiert' : 'nicht blockiert'}`,
+      blocked: !!blocking,
+    }
+  )
+}
+
+export function RequestDetail({ model, state, actions }) {
+  const events = model.events.filter((event) => event.tx === state.tx)
+  if (!state.tx || events.length === 0) return null
+  const [first] = events
+  const score = scoreLabel(events)
+  const scores = new Map(model.candidates.map((candidate) => [candidate.id, candidate.score]))
+
+  return html`
+    <${Dialog} title=${`Request ${state.tx}`} width="980px" onClose=${actions.closeDialog}>
+      <div class="rd-badges">
+        ${score && html`<span class=${`badge ${score.blocked ? 'badge-blocked' : 'badge-neutral'}`}>${score.text}</span>`}
+        ${!score && html`<${ActionBadge} action=${first.action} />`}
+        <span class="badge badge-neutral">Policy ${first.policy}</span>
+        <span class="badge badge-neutral">Gateway ${first.gateway}</span>
+        <span class="rd-meta">${events.length} Regel-Events · ${formatTime(first.t, state.tz)}</span>
+      </div>
+      <dl class="rd-facts">
+        <dt>Client-IP</dt>
+        <dd>
+          <button
+            type="button"
+            class="link-button mono"
+            onClick=${() => {
+              actions.addFilter('ip', first.ip)
+              actions.closeDialog()
+            }}
+          >
+            ${first.ip}
+          </button>
+        </dd>
+        <dt>Host</dt>
+        <dd class="mono">${first.host}</dd>
+        <dt>URI</dt>
+        <dd class="mono">${first.uri}</dd>
+      </dl>
+      <p class="rd-hint">
+        Schwelle der Blocking-Evaluation ist typischerweise 5. Ein höherer Score bedeutet, dass mehrere
+        Regeln exkludiert werden müssen, damit der Request durchgeht.
+      </p>
+      <table class="events-table">
+        <thead>
+          <tr><th>Aktion</th><th>Regel</th><th>Gruppe</th><th>Gematchte Variable</th><th>Meldung</th><th>FP-Kandidat</th></tr>
+        </thead>
+        <tbody>
+          ${events.map(
+            (event, index) => html`
+              <tr key=${index}>
+                <td><${ActionBadge} action=${event.action} /></td>
+                <td class="mono">${event.ruleId}</td>
+                <td>${event.ruleGroup}</td>
+                <td class="mono">${matched(event)}</td>
+                <td>${event.message}</td>
+                <td>
+                  ${
+                    event.candidateId
+                      ? html`<button type="button" class="link-button" onClick=${() => actions.openCandidate(event.candidateId)}>
+                          ${scores.get(event.candidateId)} · öffnen
+                        </button>`
+                      : '–'
+                  }
+                </td>
+              </tr>
+            `,
+          )}
+        </tbody>
+      </table>
+      <footer class="rd-footer">
+        <button type="button" class="button" onClick=${actions.closeDialog}>Schließen</button>
+      </footer>
+    <//>
+  `
+}

@@ -8,6 +8,7 @@ import { useHashState } from '#app/hashState.js'
 import { html } from '#app/html.js'
 import { Kpis } from '#app/Kpis.js'
 import { model } from '#app/model.js'
+import { RequestDetail } from '#app/RequestDetail.js'
 import { Timeline } from '#app/Timeline.js'
 import { TopLists } from '#app/TopLists.js'
 import { TruncatedBanner } from '#app/TruncatedBanner.js'
@@ -34,6 +35,7 @@ export function App() {
       <${TopLists} ...${props} />
       <${FpCandidates} ...${props} />
       <${EventSearch} ...${props} />
+      <${RequestDetail} ...${props} />
     </div>
   `
 }
