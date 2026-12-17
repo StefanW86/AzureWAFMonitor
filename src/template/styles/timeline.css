@@ -1,0 +1,10 @@
+.timeline-hint {
+  margin: -8px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeline-chart {
+  width: 100%;
+  height: 180px;
+}
