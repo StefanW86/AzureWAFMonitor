@@ -83,6 +83,53 @@ Describe 'Get-WafLogData' {
         @($data.Facts).Count | Should -Be 4
     }
 
+    It 'does not halve a slice whose only partial error is an unresolvable table' {
+        $missing = [pscustomobject]@{
+            Code    = 'PartialError'
+            Message = 'There were some errors when processing your query.'
+            Details = @([pscustomobject]@{ Code = 'SemanticError'; Message = "Failed to resolve table expression named 'AzureDiagnostics'"; Details = $null })
+        }
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isFacts { New-WafQueryResponse -Fixture facts -QueryError $missing }
+
+        $data = Get-WafLogData @twoHours
+
+        @($data.Facts).Count | Should -Be 2
+    }
+
+    It 'halves a slice when a limit error accompanies an unresolvable table' {
+        $mixed = [pscustomobject]@{
+            Code    = 'PartialError'
+            Message = 'There were some errors when processing your query.'
+            Details = @(
+                [pscustomobject]@{ Code = 'SemanticError'; Message = "Failed to resolve table expression named 'X'" },
+                [pscustomobject]@{ Code = 'LimitsExceeded'; Message = 'Query result set has exceeded the internal limit' })
+        }
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isFacts { New-WafQueryResponse -Fixture facts }
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter {
+            (& $isFacts) -and $Query.Contains('datetime(2026-12-10T12:00:00Z)') -and $Query.Contains('datetime(2026-12-10T10:00:00Z)')
+        } { New-WafQueryResponse -Fixture facts -QueryError $mixed }
+
+        $data = Get-WafLogData @twoHours
+
+        @($data.Facts).Count | Should -Be 4
+    }
+
+    It 'stops when the candidates result is truncated' {
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isCandidates {
+            New-WafQueryResponse -Fixture candidates -QueryError ([pscustomobject]@{ Code = 'PartialError'; Message = 'limit' })
+        }
+
+        { Get-WafLogData @twoHours } |
+            Should -Throw 'Zu viele Daten für die FP-Auswertung im Zeitraum *; bitte Zeitraum oder -GatewayName eingrenzen'
+    }
+
+    It 'stops when the IP rules result is truncated' {
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isIpRules { New-WafQueryResponse -Rows ([object[]]::new(500000)) }
+
+        { Get-WafLogData @twoHours } |
+            Should -Throw 'Zu viele Daten für die FP-Auswertung im Zeitraum *; bitte Zeitraum oder -GatewayName eingrenzen'
+    }
+
     It 'stops when a 5-minute slice is still full' {
         Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isFacts { New-WafQueryResponse -Rows ([object[]]::new(500000)) }
 
