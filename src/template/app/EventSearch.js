@@ -27,7 +27,7 @@ export function EventSearch({ model, state, actions }) {
         />
         <button type="submit" class="button">Suchen</button>
       </form>
-      <p class="events-count" role="status">
+      <p class="events-count">
         ${formatNumber(total)} Events${total > MAX_ROWS ? ` · Zeige ${MAX_ROWS} von ${formatNumber(total)} – Suche eingrenzen` : ''}
       </p>
       <table class="events-table">

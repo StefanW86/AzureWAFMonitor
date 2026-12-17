@@ -7,7 +7,7 @@ async function openBlockedRequest(page) {
   await openDashboard(page, 'sample')
   await page.getByRole('searchbox', { name: 'Suchbegriff' }).fill('checkout')
   await page.keyboard.press('Enter')
-  await expect(search(page).getByRole('status')).toContainText('Events')
+  await expect(search(page).getByText(/^[\d.]+ Events/)).toBeVisible()
   const row = search(page).getByRole('row').filter({ hasText: 'Blocked' }).first()
   const cell = row.getByRole('cell').last()
   await cell.scrollIntoViewIfNeeded()
