@@ -38,7 +38,7 @@ Describe 'New-WafDashboardHtml' {
         $html | Should -Not -Match '\{\{(TITLE|STYLES|IMPORTMAP|DATA)\}\}'
     }
 
-    It 'escapes </script> inside the embedded data' {
+    It 'escapes the closing script tag inside the embedded data' {
         $html | Should -Not -Match '</script><b>'
         $data = Get-ScriptJson 'id="waf-data" type="application/json"'
         @($data.events)[0].message | Should -BeExactly 'x</script><b>'

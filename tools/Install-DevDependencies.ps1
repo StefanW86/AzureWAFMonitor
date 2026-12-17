@@ -12,6 +12,8 @@
     Version: 1.0
 #>
 #Requires -Version 7.2
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPositionalParameters', '',
+    Justification = 'Native commands take positional arguments.')]
 [CmdletBinding()]
 param()
 

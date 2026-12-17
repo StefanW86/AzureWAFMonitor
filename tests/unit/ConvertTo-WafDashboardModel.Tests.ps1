@@ -2,7 +2,8 @@
     . "$PSScriptRoot/../../src/ps/Protect-WafValue.ps1"
     . "$PSScriptRoot/../../src/ps/ConvertTo-WafDashboardModel.ps1"
 
-    function New-Fact($Bucket, $Action, $RuleId, $ClientIp, $UriPath, $Count) {
+    $fact = {
+        param($Bucket, $Action, $RuleId, $ClientIp, $UriPath, $Count)
         [pscustomobject]@{
             Bucket = [datetime]$Bucket; Action = $Action; RuleId = $RuleId; ClientIp = $ClientIp
             Host = 'shop.contoso.example'; UriPath = $UriPath; Gateway = 'agw-a'; Policy = 'pol-a'; Count = $Count
@@ -11,9 +12,9 @@
 
     $data = @{
         Facts       = @(
-            New-Fact '2026-12-16T09:00:00Z' 'Blocked' '949110' '203.0.113.5' '/checkout' 4
-            New-Fact '2026-12-16T09:15:00Z' 'Matched' '942100' '203.0.113.5' '/checkout' 7
-            New-Fact '2026-12-16T09:15:00Z' 'Matched' '942100' '198.51.100.7' '/cart' 2
+            & $fact '2026-12-16T09:00:00Z' 'Blocked' '949110' '203.0.113.5' '/checkout' 4
+            & $fact '2026-12-16T09:15:00Z' 'Matched' '942100' '203.0.113.5' '/checkout' 7
+            & $fact '2026-12-16T09:15:00Z' 'Matched' '942100' '198.51.100.7' '/cart' 2
         )
         Candidates  = @()
         IpRules     = @()
@@ -68,14 +69,14 @@ Describe 'ConvertTo-WafDashboardModel' {
     }
 
     It 'converts events and shortens matched values' {
-        $event = @($model.events)[0]
-        $event.t | Should -Be '2026-12-16T09:16:07Z'
-        $event.ruleId | Should -Be '942100'
-        $event.tx | Should -Be 'tx1'
-        $event.uri | Should -Be '/cart?x=1'
-        $event.value | Should -BeExactly ('abcdefghij' * 4 + [char]0x2026)
-        $event.score | Should -BeNullOrEmpty
-        $event.candidateId | Should -BeNullOrEmpty
+        $first = @($model.events)[0]
+        $first.t | Should -Be '2026-12-16T09:16:07Z'
+        $first.ruleId | Should -Be '942100'
+        $first.tx | Should -Be 'tx1'
+        $first.uri | Should -Be '/cart?x=1'
+        $first.value | Should -BeExactly ('abcdefghij' * 4 + [char]0x2026)
+        $first.score | Should -BeNullOrEmpty
+        $first.candidateId | Should -BeNullOrEmpty
     }
 
     It 'has no candidates yet' {

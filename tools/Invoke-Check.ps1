@@ -16,6 +16,10 @@
     Version: 1.0
 #>
 #Requires -Version 7.2
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPositionalParameters', '',
+    Justification = 'Native commands take positional arguments.')]
+[Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingWriteHost', '',
+    Justification = 'Colored progress output for the console only.')]
 [CmdletBinding()]
 param(
     [string[]]$Files,
@@ -56,7 +60,7 @@ try {
     }
 
     if ($jsFiles) {
-        Invoke-Step 'Biome' { npx biome check @jsFiles }
+        Invoke-Step 'Biome' { npx biome check $jsFiles }
     }
 
     $pester = 'Import-Module Pester -MinimumVersion 5.0; ' +
@@ -71,10 +75,9 @@ try {
 
     if ($E2E) {
         $projectArgs = if ($E2E -eq 'desktop') { @('--project=desktop') } else { @() }
-        Invoke-Step "Playwright ($E2E)" { npx playwright test @specFiles @projectArgs --reporter=line }
+        Invoke-Step "Playwright ($E2E)" { npx playwright test $specFiles $projectArgs --reporter=line }
     }
-}
-finally {
+} finally {
     Pop-Location
 }
 
