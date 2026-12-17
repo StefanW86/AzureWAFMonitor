@@ -48,9 +48,9 @@
         "REQ-13"
       ],
       "model": "opus",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "cf117f8",
+      "notes": "Vor Start: Demo-Daten aus T01 korrigiert (4 Kandidaten-Zeilen, sess_* mit 6 Hex, DRS-Gruppennamen; Review vorab 3/3/0). Review: 1/0/0. Low: src/ps/Get-WafExclusionSuggestion.ps1:~45 StartsWith ohne Prüfung Selectors > 1 (bewusst, ungetestet)."
     },
     {
       "id": "T04",
