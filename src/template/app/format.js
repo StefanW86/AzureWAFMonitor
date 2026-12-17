@@ -8,25 +8,15 @@ const pad = (value) => String(value).padStart(2, '0')
 
 function formatDateTime(iso, zone, withSeconds) {
   const date = new Date(iso)
-  const utc = zone === 'utc'
-  const parts = utc
-    ? [
-        date.getUTCDate(),
-        date.getUTCMonth() + 1,
-        date.getUTCFullYear(),
-        date.getUTCHours(),
-        date.getUTCMinutes(),
-        date.getUTCSeconds(),
-      ]
-    : [
-        date.getDate(),
-        date.getMonth() + 1,
-        date.getFullYear(),
-        date.getHours(),
-        date.getMinutes(),
-        date.getSeconds(),
-      ]
-  const [day, month, year, hours, minutes, seconds] = parts.map(pad)
+  const u = zone === 'utc' ? 'UTC' : ''
+  const [day, month, year, hours, minutes, seconds] = [
+    date[`get${u}Date`](),
+    date[`get${u}Month`]() + 1,
+    date[`get${u}FullYear`](),
+    date[`get${u}Hours`](),
+    date[`get${u}Minutes`](),
+    date[`get${u}Seconds`](),
+  ].map(pad)
   const time = `${day}.${month}.${year} ${hours}:${minutes}`
   return withSeconds ? `${time}:${seconds}` : time
 }
