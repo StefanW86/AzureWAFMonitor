@@ -1,0 +1,15 @@
+{
+  "name": "azure-waf-monitor",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#app/*": "./src/template/app/*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "echarts": "6.1.0",
+    "htm": "3.1.1",
+    "preact": "11.3.0"
+  }
+}

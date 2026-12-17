@@ -1,0 +1,7 @@
+node_modules/
+.e2e/
+out/
+dist/
+test-results/
+playwright-report/
+waf-dashboard_*.html
