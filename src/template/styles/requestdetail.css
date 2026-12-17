@@ -1,0 +1,39 @@
+.rd-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rd-meta {
+  color: var(--muted);
+}
+
+.rd-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 16px;
+  margin: 12px 0;
+}
+
+.rd-facts dt {
+  color: var(--muted);
+}
+
+.rd-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.rd-hint {
+  background: #141c36;
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 10px 12px;
+}
+
+.rd-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

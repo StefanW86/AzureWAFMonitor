@@ -38,7 +38,15 @@ test('search combines with filters and finds the rule id', () => {
 
 test('search also matches host, message and selector', () => {
   assert.equal(searchEvents(events, {}, null, 'SHOP.example').total, 4)
-  assert.equal(searchEvents([event('2026-01-01T10:00:00Z', 'a', '/', '1', 'SQL Injection')], {}, null, 'sql inj').total, 1)
+  assert.equal(
+    searchEvents(
+      [event('2026-01-01T10:00:00Z', 'a', '/', '1', 'SQL Injection')],
+      {},
+      null,
+      'sql inj',
+    ).total,
+    1,
+  )
   assert.equal(searchEvents(events, {}, null, 'q').total, 4)
   assert.equal(searchEvents(events, {}, null, 'nothing').total, 0)
 })
