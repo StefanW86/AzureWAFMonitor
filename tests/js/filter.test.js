@@ -102,3 +102,35 @@ test('matchCandidate matches IPs via ipList and ignores other dimensions', () =>
   assert.equal(matchCandidate(candidate, { host: ['other'] }), true)
   assert.equal(matchCandidate(candidate, { rule: ['920230'] }), false)
 })
+
+test('a top list ignores the filter of its own dimension but keeps the others and the time range', () => {
+  const { tops, kpis } = aggregate(model, {
+    filters: { rule: ['942100'], ip: ['ipA'] },
+    time: null,
+  })
+  assert.deepEqual(
+    tops.rule.map((e) => [e.value, e.count]),
+    [
+      ['942100', 2],
+      ['920230', 1],
+    ],
+  )
+  assert.deepEqual(
+    tops.ip.map((e) => [e.value, e.count]),
+    [
+      ['ipB', 5],
+      ['ipA', 2],
+    ],
+  )
+  assert.deepEqual(
+    tops.host.map((e) => [e.value, e.count]),
+    [['h', 2]],
+  )
+  assert.deepEqual(kpis, { events: 2, blocked: 2, matched: 0, detected: 0, ips: 1, rules: 1 })
+
+  const timed = aggregate(model, { filters: { rule: ['942100'] }, time: { from: 120, to: 140 } })
+  assert.deepEqual(
+    timed.tops.rule.map((e) => [e.value, e.count]),
+    [['920230', 1]],
+  )
+})

@@ -18,3 +18,6 @@ if ($LASTEXITCODE) { throw "Export-WafDashboard.ps1 fehlgeschlagen (Exit $LASTEX
 . "$root/src/ps/New-WafDashboardHtml.ps1"
 $empty = Get-Content -Raw -Path "$root/tests/fixtures/model-empty.json" | ConvertFrom-Json -AsHashtable
 New-WafDashboardHtml -Model $empty -OutputPath "$root/.e2e/empty.html" | Out-Null
+
+& "$root/Export-WafDashboard.ps1" -SampleData -IncludeFullValues -OutputPath "$root/.e2e/full-values.html" | Out-Null
+if ($LASTEXITCODE) { throw "Export-WafDashboard.ps1 -IncludeFullValues fehlgeschlagen (Exit $LASTEXITCODE)." }
