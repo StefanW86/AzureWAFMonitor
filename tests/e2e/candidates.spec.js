@@ -122,7 +122,9 @@ test('Enter on a selection checkbox does not open the dialog', async ({ page }) 
 })
 
 test('without a clipboard API the copy button says so', async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }),
+  )
   await openDashboard(page, 'sample')
   await dataRows(page).first().getByRole('cell').nth(4).click()
   await dialog(page).getByRole('button', { name: 'Snippet kopieren' }).click()
