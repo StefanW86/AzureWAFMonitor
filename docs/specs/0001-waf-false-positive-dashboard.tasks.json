@@ -69,9 +69,9 @@
         "REQ-21"
       ],
       "model": "sonnet",
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "24d0513",
+      "notes": "Review: 1/1/0 (Hash mit ungültigem Prozent-Encoding warf URIError). Low: tools/Invoke-Check.ps1 -Files a,b per pwsh -File kommt als ein String an. Hinweis T05: aggregate().series ignoriert den Zeitfilter bewusst. E2E-Summen in overview.spec.js hängen an den Demo-Daten (Seed 42) und müssen nach dem Demo-Daten-Fix aus T03 geprüft werden."
     },
     {
       "id": "T05",
