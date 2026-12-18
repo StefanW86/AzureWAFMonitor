@@ -4,7 +4,7 @@ import { aggregate, matchCandidate, matchEvent, roundTime } from '#app/filter.js
 
 // Facts: Blocked/942100/ipA n=2, Matched/942100/ipB n=5, Matched/920230/ipA n=1.
 const model = {
-  meta: { stepMinutes: 10, from: '1970-01-01T01:40:00Z' },
+  meta: { stepMinutes: 10 },
   dims: {
     action: ['Blocked', 'Matched', 'Detected'],
     rule: ['942100', '920230'],
@@ -118,10 +118,9 @@ const candidate = {
   ipList: ['1.2.3.4'],
   hostList: ['shop.example'],
   uriList: ['/cart', '/search'],
-  buckets: [2, 5],
+  buckets: [120, 150],
 }
-// Origin 100 (meta.from 01:40), step 10: buckets 2 and 5 start at 120 and 150.
-const match = (filters, time = null, c = candidate) => matchCandidate(c, filters, time, model.meta)
+const match = (filters, time = null, c = candidate) => matchCandidate(c, filters, time, 10)
 
 test('matchCandidate matches IPs, hosts and uris via their lists', () => {
   assert.equal(match({ ip: ['1.2.3.4'] }), true)

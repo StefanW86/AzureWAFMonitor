@@ -42,7 +42,7 @@ export function FpCandidates({ model, state, actions }) {
 
   const [query, setQuery] = useState('')
   const hits = searchCandidates(
-    candidates.filter((c) => matchCandidate(c, state.filters, state.time, meta)),
+    candidates.filter((c) => matchCandidate(c, state.filters, state.time, meta.stepMinutes)),
     query,
   ).sort((a, b) => b.score - a.score)
   const pager = usePager(hits, 'waf.pageSize.candidates', [state.filters, state.time, query])

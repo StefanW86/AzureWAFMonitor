@@ -25,7 +25,8 @@ Describe 'New-WafSampleData' {
     It 'gives every candidate buckets inside the range, hosts and uris' {
         foreach ($candidate in $data.Candidates) {
             @($candidate.Buckets).Count | Should -BeGreaterThan 0
-            $candidate.Buckets | Where-Object { $_ -lt $from.AddMinutes(-$data.Step) -or $_ -ge $to } | Should -BeNullOrEmpty
+            $epoch = [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
+            $candidate.Buckets | Where-Object { $_ -lt ($from - $epoch).TotalMinutes - $data.Step -or $_ -ge ($to - $epoch).TotalMinutes -or $_ % $data.Step } | Should -BeNullOrEmpty
             @($candidate.HostList).Count | Should -BeGreaterThan 0
             @($candidate.UriList).Count | Should -BeGreaterThan 0
         }

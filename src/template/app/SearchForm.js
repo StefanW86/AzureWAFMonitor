@@ -6,7 +6,7 @@ export function SearchForm({ id, label, placeholder, onSearch }) {
   const [text, setText] = useState('')
   return html`
     <form
-      class="events-form"
+      class="search-form"
       onSubmit=${(event) => {
         event.preventDefault()
         onSearch(text)

@@ -4,5 +4,5 @@ WafMatches
     Ips=dcount(ClientIp), Uris=dcount(UriPath), Hosts=dcount(Host), ActiveHours=dcount(bin(TimeGenerated, 1h)),
     Selectors=dcount(Selector), SampleValues=make_set(MatchValue, 3), SampleUris=make_set(UriPath, 5),
     IpList=make_set(ClientIp, 1000), HostList=make_set(Host, 1000), UriList=make_set(UriPath, 1000),
-    Buckets=make_set(bin(TimeGenerated, {{STEP}}), 10000)
+    Buckets=make_set(datetime_diff('minute', bin(TimeGenerated, {{STEP}}), datetime(1970-01-01)), 10000)
     by Policy, Gateway, RuleSetType, RuleSetVersion, RuleId, RuleGroup, MatchVar, SelectorKey

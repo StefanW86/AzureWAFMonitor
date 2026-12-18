@@ -14,12 +14,10 @@
             BlockedRequests = 3; Ips = $Ips; Uris = 2; Hosts = 1; ActiveHours = 4; Selectors = 1
             SampleValues = $SampleValues; SampleUris = [string[]]@('/search', '/list'); IpList = $IpList
             HostList = [string[]]@('shop.example'); UriList = [string[]]@('/search', '/list')
-            Buckets = [datetime[]]@($bucketTimes)
+            Buckets = [long[]]@($bucketTimes)
         }
     }
-    # Step 60 from 00:00: 08:00 is bucket 8, 09:00 bucket 9; the day before lies outside the range.
-    $script:bucketTimes = @('2026-12-16T09:00:00Z', '2026-12-16T08:00:00Z', '2026-12-15T23:00:00Z') |
-        ForEach-Object { [datetime]::Parse($_, [cultureinfo]::InvariantCulture, 'AdjustToUniversal') }
+    $script:bucketTimes = @(29431920, 29431980)
     $candidates = @(
         & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
         & $row '920230' '' 'ARGS' 'q' 60 @('10.0.0.1', '10.0.0.2') @('%2541' * 20)
@@ -30,7 +28,7 @@
     )
     $from = [datetime]::new(2026, 12, 16, 0, 0, 0, [DateTimeKind]::Utc)
     $to = [datetime]::new(2026, 12, 16, 23, 30, 0, [DateTimeKind]::Utc)
-    $script:result = @(ConvertTo-WafCandidate -Candidates $candidates -IpRules $ipRules -From $from -To $to -StepMinutes 60)
+    $script:result = @(ConvertTo-WafCandidate -Candidates $candidates -IpRules $ipRules -From $from -To $to)
 }
 
 Describe 'ConvertTo-WafCandidate' {
@@ -67,23 +65,17 @@ Describe 'ConvertTo-WafCandidate' {
         @($first.sampleValues) | Should -Be @(('%2541' * 8) + [char]0x2026)
     }
 
-    It 'adds bucket indexes from the step origin, hosts and uris' {
+    It 'copies bucket starts, hosts and uris' {
         $first = $result[0]
-        @($first.buckets) | Should -Be @(8, 9)
+        @($first.buckets) | Should -Be @(29431920, 29431980)
         @($first.hostList) | Should -Be @('shop.example')
         @($first.uriList) | Should -Be @('/search', '/list')
-    }
-
-    It 'counts bucket indexes from the start rounded down to the step' {
-        $halfPast = [datetime]::new(2026, 12, 16, 7, 30, 0, [DateTimeKind]::Utc)
-        $one = ConvertTo-WafCandidate -Candidates @($candidates[0]) -IpRules @() -From $halfPast -To $to -StepMinutes 60
-        @($one.buckets) | Should -Be @(1, 2)
     }
 
     It 'gives a row without buckets, hosts and uris empty lists' {
         $bare = & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
         $bare.Buckets = $null; $bare.HostList = $null; $bare.UriList = $null
-        $one = ConvertTo-WafCandidate -Candidates @($bare) -IpRules @() -From $from -To $to -StepMinutes 60
+        $one = ConvertTo-WafCandidate -Candidates @($bare) -IpRules @() -From $from -To $to
         @($one.buckets).Count | Should -Be 0
         @($one.hostList).Count | Should -Be 0
         @($one.uriList).Count | Should -Be 0

@@ -68,7 +68,7 @@
         $facts.n.Add([long]$row.Count)
     }
 
-    $candidates = @(ConvertTo-WafCandidate -Candidates @($Data.Candidates) -IpRules @($Data.IpRules) -From $From -To $To -StepMinutes $Data.Step `
+    $candidates = @(ConvertTo-WafCandidate -Candidates @($Data.Candidates) -IpRules @($Data.IpRules) -From $From -To $To `
             -IncludeFullValues:$IncludeFullValues)
     # Ordinal keys: KQL compares case-sensitively. The highest-scored candidate wins across gateways.
     $candidateIds = [System.Collections.Generic.Dictionary[string, string]]::new()

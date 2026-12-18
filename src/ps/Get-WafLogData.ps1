@@ -118,10 +118,8 @@
         'Events', 'Requests', 'BlockedRequests', 'Ips', 'Uris', 'Hosts', 'ActiveHours', 'Selectors' `
         'SampleValues', 'SampleUris', 'IpList', 'HostList', 'UriList'
     foreach ($row in $candidates) {
-        # Parsed from the raw JSON text: ConvertFrom-Json turns ISO dates into local or culture-formatted values.
-        $row.Buckets = [datetime[]]@([regex]::Matches([string]$row.Buckets, '"([^"]+)"') | ForEach-Object {
-                [datetime]::Parse($_.Groups[1].Value, [cultureinfo]::InvariantCulture, 'AdjustToUniversal')
-            })
+        # Bucket starts in epoch minutes, like facts.t.
+        $row.Buckets = [long[]]@([string]$row.Buckets | ConvertFrom-Json | ForEach-Object { $_ })
     }
     $ipRules = & $convert (& $whole 'IpRules') 'Rules'
 

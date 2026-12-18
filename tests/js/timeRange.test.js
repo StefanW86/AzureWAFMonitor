@@ -66,7 +66,7 @@ test('the hint shows the date when the rounded range spans days', () => {
   const time = { from: minute('2026-12-16T23:07:00Z'), to: minute('2026-12-17T01:10:00Z') }
   assert.equal(
     roundingHint(time, 360, 'utc'),
-    'Kacheln, Zeitachse und Top-Listen gerundet auf 16.12. 18:00–17.12. 06:00 (Raster 6 h). Events minutengenau.',
+    'Kacheln, Zeitachse und Top-Listen gerundet auf 16.12.2026 18:00–17.12.2026 06:00 (Raster 6 h). Events minutengenau.',
   )
 })
 

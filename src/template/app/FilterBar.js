@@ -1,4 +1,4 @@
-import { formatMinute } from '#app/format.js'
+import { formatRange } from '#app/format.js'
 import { html } from '#app/html.js'
 import { model } from '#app/model.js'
 import { TimeRangeFields } from '#app/TimeRangeFields.js'
@@ -14,14 +14,6 @@ const dimLabels = {
   policy: 'Policy',
 }
 const selects = ['gateway', 'policy', 'host']
-
-function timeLabel({ from, to }, tz) {
-  const [fromDate, fromTime] = formatMinute(new Date(from * 60000).toISOString(), tz).split(' ')
-  const [toDate, toTime] = formatMinute(new Date(to * 60000).toISOString(), tz).split(' ')
-  return fromDate === toDate
-    ? `Zeit ${fromTime}–${toTime}`
-    : `Zeit ${fromDate} ${fromTime}–${toDate} ${toTime}`
-}
 
 function Chip({ label, onRemove }) {
   return html`
@@ -59,7 +51,7 @@ export function FilterBar({ state, actions }) {
         time=${state.time}
         zone=${state.tz}
         meta=${model.meta}
-        onRange=${(time) => actions.setTimeRange(time?.from ?? null, time?.to)}
+        onRange=${actions.setTimeRange}
       />
       ${chips.map(
         ({ dim, value }) => html`
@@ -72,7 +64,7 @@ export function FilterBar({ state, actions }) {
       ${
         state.time &&
         html`<${Chip}
-          label=${timeLabel(state.time, state.tz)}
+          label=${`Zeit ${formatRange(state.time, state.tz)}`}
           onRemove=${() => actions.setTimeRange(null)}
         />`
       }

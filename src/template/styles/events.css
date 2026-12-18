@@ -7,13 +7,13 @@
   white-space: nowrap;
 }
 
-.events-form {
+.search-form {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.events-form input {
+.search-form input {
   flex: 1;
   background: #0f1630;
   border: 1px solid #26314f;

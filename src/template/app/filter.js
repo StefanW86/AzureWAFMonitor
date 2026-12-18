@@ -130,21 +130,17 @@ const candidateFields = {
   uri: (candidate) => candidate.uriList,
 }
 
-function inTime(candidate, time, meta) {
+// Buckets are bucket starts in epoch minutes, like facts.t.
+function inTime(candidate, time, step) {
   if (!time || !candidate.buckets) return true
-  const step = meta.stepMinutes
-  const origin = Math.floor(Date.parse(meta.from) / 60000 / step) * step
   const { from, to } = roundTime(time, step)
-  return candidate.buckets.some((index) => {
-    const start = origin + index * step
-    return start >= from && start < to
-  })
+  return candidate.buckets.some((start) => start >= from && start < to)
 }
 
-/** Filters like the dashboard; `time` needs `meta` with `from` and `stepMinutes`. */
-export function matchCandidate(candidate, filters, time = null, meta = null) {
+/** Filters like the dashboard; the time range is rounded to buckets of `step` minutes. */
+export function matchCandidate(candidate, filters, time, step) {
   return (
-    inTime(candidate, time, meta) &&
+    inTime(candidate, time, step) &&
     Object.entries(filters).every(([dim, values]) => {
       const field = candidateFields[dim]?.(candidate)
       return !field || field.some((v) => values.includes(v))

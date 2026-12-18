@@ -3,11 +3,11 @@ import { BlockReasonBox } from '#app/BlockReasonBox.js'
 import { blockReason } from '#app/blockReason.js'
 import { Dialog } from '#app/Dialog.js'
 import { uriPath } from '#app/filter.js'
-import { formatScore, formatTime } from '#app/format.js'
+import { formatMatchVariable, formatScore, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
+import { eventsByTx } from '#app/model.js'
 
-const matched = ({ matchVar, selector, value }) =>
-  matchVar ? `${matchVar}${selector ? `:${selector}` : ''} = ${value}` : '–'
+const matched = (event) => (event.matchVar ? `${formatMatchVariable(event)} = ${event.value}` : '–')
 
 function scoreLabel(events) {
   const scored = events.filter((event) => event.score != null)
@@ -22,7 +22,7 @@ function scoreLabel(events) {
 }
 
 export function RequestDetail({ model, state, actions }) {
-  const events = model.events.filter((event) => event.tx === state.tx)
+  const events = eventsByTx.get(state.tx) ?? []
   if (!state.tx || events.length === 0) return null
   const [first] = events
   const score = scoreLabel(events)

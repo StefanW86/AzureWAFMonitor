@@ -91,7 +91,7 @@ export function Timeline({ model, state, actions, agg }) {
       const [start, end] = areas[0].coordRange
       const first = Math.max(0, Math.round(start))
       const last = Math.min(series.length - 1, Math.round(end))
-      actions.setTimeRange(series[first].t, series[last].t + step)
+      actions.setTimeRange({ from: series[first].t, to: series[last].t + step })
     })
     const observer = new ResizeObserver(() => instance.resize())
     observer.observe(box.current)

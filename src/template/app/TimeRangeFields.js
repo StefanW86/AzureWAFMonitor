@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
 import { html } from '#app/html.js'
-import { resolveRange, toInputValue } from '#app/timeRange.js'
+import { resolveRange, toInputValue, toMinute } from '#app/timeRange.js'
 
 /** Von/Bis fields; the parent remounts them (key) whenever the range or the zone changes. */
 export function TimeRangeFields({ time, zone, meta, onRange }) {
@@ -8,8 +8,8 @@ export function TimeRangeFields({ time, zone, meta, onRange }) {
   const [texts, setTexts] = useState({ from: initial(time?.from), to: initial(time?.to) })
   const [error, setError] = useState(null)
   const limits = {
-    min: toInputValue(Date.parse(meta.from) / 60000, zone),
-    max: toInputValue(Date.parse(meta.to) / 60000, zone),
+    min: toInputValue(toMinute(meta.from), zone),
+    max: toInputValue(toMinute(meta.to), zone),
   }
 
   const change = (field, value) => {

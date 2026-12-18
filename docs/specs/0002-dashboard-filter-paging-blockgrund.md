@@ -38,15 +38,15 @@ Befehle wie in `CLAUDE.md`: Prüfen `pwsh -NoProfile -File tools/Invoke-Check.ps
 
 ## 3. Datenmodell (Änderung an `candidates[]`)
 Neue Felder je Kandidat:
-- `buckets`: aufsteigende Ganzzahlen. Jede ist ein Bucket-Index, gezählt ab `floor(meta.from in Epoch-Minuten / stepMinutes) * stepMinutes`. Der Bucket beginnt bei `origin + index * stepMinutes`. Er enthält die Zeitscheiben, in denen der Kandidat Events hat.
+- `buckets`: Beginn der Zeitscheiben (Raster `stepMinutes`) in Epoch-Minuten, wie `facts.t`, in denen der Kandidat Events hat.
 - `hostList`: Hosts, höchstens 1000.
 - `uriList`: URI-Pfade, höchstens 1000.
 
-KQL `Candidates.kql`: zusätzlich `Buckets=make_set(bin(TimeGenerated, {{STEP}}), 10000), HostList=make_set(Host, 1000), UriList=make_set(UriPath, 1000)`. `Get-WafLogData` übergibt `STEP` auch an die Kandidaten-Abfrage. `ConvertTo-WafDashboardModel` bzw. `ConvertTo-WafCandidate` wandeln `Buckets` in Indizes um.
+KQL `Candidates.kql`: zusätzlich `Buckets=make_set(datetime_diff('minute', bin(TimeGenerated, {{STEP}}), datetime(1970-01-01)), 10000), HostList=make_set(Host, 1000), UriList=make_set(UriPath, 1000)`. `Get-WafLogData` übergibt `STEP` auch an die Kandidaten-Abfrage. `Get-WafLogData` liest `Buckets` als Zahlen.
 
 ## 5. Anforderungen
 **Modell**
-- **REQ-01** Jeder Kandidat im Modell hat `buckets`, `hostList` und `uriList` (Abschnitt 3). Das gilt auch für `-SampleData`, und die Demo-Daten liefern dafür Werte. Ein Kandidat ohne Werte hat leere Listen. Indizes außerhalb des Bereichs kommen nicht vor.
+- **REQ-01** Jeder Kandidat im Modell hat `buckets`, `hostList` und `uriList` (Abschnitt 3). Das gilt auch für `-SampleData`, und die Demo-Daten liefern dafür Werte. Ein Kandidat ohne Werte hat leere Listen. 
 
 **Filterlogik**
 - **REQ-02** Zeitraum `{from, to}` (Epoch-Minuten, `[from, to)`):
@@ -76,7 +76,7 @@ KQL `Candidates.kql`: zusätzlich `Buckets=make_set(bin(TimeGenerated, {{STEP}})
   - Von ≥ Bis: Meldung am Bis-Feld „Bis muss nach Von liegen.“
   - Keine Überschneidung mit dem Datenzeitraum: „Zeitraum liegt außerhalb der Daten (<meta.from> – <meta.to>).“ im Format `dd.MM.yyyy HH:mm`.
   - Das betroffene Feld bekommt `aria-invalid="true"`, die Meldung `role="alert"`.
-- **REQ-08** Liegt der Zeitraum nicht auf dem Raster, erscheint unter der Filterleiste „Kacheln, Zeitachse und Top-Listen gerundet auf <HH:mm>–<HH:mm> (Raster <N min|N h>). Events minutengenau.“ Bei unterschiedlichen Tagen steht vor der Uhrzeit das Datum `dd.MM.`.
+- **REQ-08** Liegt der Zeitraum nicht auf dem Raster, erscheint unter der Filterleiste „Kacheln, Zeitachse und Top-Listen gerundet auf <HH:mm>–<HH:mm> (Raster <N min|N h>). Events minutengenau.“ Bei unterschiedlichen Tagen steht vor der Uhrzeit das Datum `dd.MM.yyyy` (gleiches Format wie der Zeit-Chip).
 
 **Suche und Seiten**
 - **REQ-09** Die FP-Kandidaten haben ein eigenes Suchfeld (Label „Kandidaten durchsuchen“, Button „Suchen“, Absenden per Enter):
@@ -125,7 +125,7 @@ KQL `Candidates.kql`: zusätzlich `Buckets=make_set(bin(TimeGenerated, {{STEP}})
 ## 7. Builder-Entscheidungen
 | Thema | Entscheidung | Grund |
 |---|---|---|
-| Format `buckets` | Index ab gerundetem `meta.from` statt Epoch-Minuten | kleinere Zahlen, Datei bleibt klein |
+| Format `buckets` | Epoch-Minuten wie `facts.t` (KQL `datetime_diff`) | eine Zeitdarstellung im Modell, keine Ursprungsrechnung in Skript und JS (geändert in der Diät) |
 | Obergrenze Host/URI | 1000 wie `ipList` | gleiche Regel wie bestehend |
 | Auswertungsregel erkennen | Blocked-Event mit `score != null` | `score` kommt aus „Total Score“ der Meldung (`WafEvents.kql`). Keine feste Regel-ID, da Regelsätze abweichen. |
 | Auslöser in Eventliste | Index `tx → events` einmal beim Laden des Modells | sonst je Zeile ein Durchlauf über alle Events |
@@ -147,9 +147,9 @@ Anzupassen:
 **Ziel:** Das Modell enthält `buckets`, `hostList` und `uriList` je Kandidat (REQ-01).
 **Dateien:** `src/kql/Candidates.kql`, `src/ps/Get-WafLogData.ps1`, `src/ps/ConvertTo-WafCandidate.ps1`, `src/ps/ConvertTo-WafDashboardModel.ps1`, `src/ps/New-WafSampleData.ps1`, `tests/fixtures/query-candidates.json`, zugehörige Pester-Tests.
 **Testfälle:**
-- [ ] Pester: Angenommen eine Kandidatenzeile mit `Buckets` 08:00 und 09:00, `From` 07:30 und Step 60. Dann sind `buckets` = `[1, 2]` (Ursprung 07:00), und `hostList` und `uriList` sind übernommen.
+- [ ] Pester: `Buckets`, `HostList` und `UriList` einer Kandidatenzeile werden übernommen.
 - [ ] Pester: Eine Zeile ohne die Spalten ergibt leere Listen.
-- [ ] Pester: Die Kandidaten-Abfrage erhält den Step, d. h. der KQL-Text enthält `bin(TimeGenerated, 5m)` bei 1 Tag.
+- [ ] Pester: Die Kandidaten-Abfrage erhält den Step, d. h. der KQL-Text enthält `datetime_diff('minute', bin(TimeGenerated, 5m)` bei 1 Tag.
 - [ ] Pester: `-SampleData` liefert für jeden Kandidaten mindestens einen Bucket, einen Host und eine URI.
 
 ### T02 – Filterlogik und Klick-Filter

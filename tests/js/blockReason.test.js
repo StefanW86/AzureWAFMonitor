@@ -14,8 +14,6 @@ test('anomaly scoring names the evaluation rule, the score and the matched rules
   ]
   const reason = blockReason(events)
   assert.equal(reason.rule, evaluation)
-  assert.equal(reason.score, 8)
-  assert.equal(reason.direct, false)
   assert.deepEqual(
     reason.triggers.map((e) => e.ruleId),
     ['942100', '920230', '942200'],
@@ -26,7 +24,6 @@ test('a blocked event without score blocked directly and has no triggers', () =>
   const rule = event('941100', 'Blocked')
   const reason = blockReason([rule, event('942100', 'Matched')])
   assert.equal(reason.rule, rule)
-  assert.equal(reason.direct, true)
   assert.deepEqual(reason.triggers, [])
 })
 

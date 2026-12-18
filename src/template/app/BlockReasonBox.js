@@ -1,29 +1,27 @@
+import { formatMatchVariable } from '#app/format.js'
 import { html } from '#app/html.js'
-
-const variable = ({ matchVar, selector }) =>
-  matchVar ? `${matchVar}${selector ? `:${selector}` : ''}` : '–'
 
 /** "Warum blockiert?" for the result of blockReason. */
 export function BlockReasonBox({ reason, truncated }) {
-  const { rule, score, direct, triggers } = reason
+  const { rule, triggers } = reason
   return html`
     <section class="block-reason" aria-labelledby="block-reason-title">
       <h3 id="block-reason-title">Warum blockiert?</h3>
       ${
-        direct
+        rule.score == null
           ? html`<p>
-              Regel <span class="mono">${rule.ruleId}</span> ${rule.ruleGroup} hat den Request direkt geblockt: <span class="mono">${variable(rule)}</span>
+              Regel <span class="mono">${rule.ruleId}</span> ${rule.ruleGroup} hat den Request direkt geblockt: <span class="mono">${formatMatchVariable(rule)}</span>
             </p>`
           : html`
               <p>
-                Regel <span class="mono">${rule.ruleId}</span> (Auswertung) hat geblockt: Anomaly Score <strong>${score}</strong> ≥ Schwelle (typischerweise 5). Ausgelöst durch:
+                Regel <span class="mono">${rule.ruleId}</span> (Auswertung) hat geblockt: Anomaly Score <strong>${rule.score}</strong> ≥ Schwelle (typischerweise 5). Ausgelöst durch:
               </p>
               <div class="block-reason-triggers">
                 ${triggers.map(
                   (event, index) => html`
                     <span key=${`r${index}`} class="mono">${event.ruleId}</span>
                     <span key=${`g${index}`}>${event.ruleGroup}</span>
-                    <span key=${`v${index}`} class="mono">${variable(event)}</span>
+                    <span key=${`v${index}`} class="mono">${formatMatchVariable(event)}</span>
                   `,
                 )}
               </div>

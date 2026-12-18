@@ -203,7 +203,7 @@
             IpList          = [string[]]$ips
             HostList        = [string[]]@($rows.Host | Select-Object -Unique)
             UriList         = [string[]]$uris
-            Buckets         = [datetime[]]@($rows | ForEach-Object { & $bucketOf $_.TimeGenerated } | Sort-Object -Unique)
+            Buckets         = [long[]]@($rows | ForEach-Object { ((& $bucketOf $_.TimeGenerated) - [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)).TotalMinutes } | Sort-Object -Unique)
         }
     }
 

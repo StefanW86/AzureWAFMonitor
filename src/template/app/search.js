@@ -10,10 +10,13 @@ const contains = (value, needle) => (value ?? '').toLowerCase().includes(needle)
 /** Filters like the dashboard, then searches the text; returns all hits, newest first. */
 export function searchEvents(events, filters, time, query) {
   const needle = needleOf(query)
-  return events
-    .filter((event) => matchEvent(event, filters, time))
-    .filter((event) => !needle || EVENT_FIELDS.some((field) => contains(event[field], needle)))
-    .sort((a, b) => Date.parse(b.t) - Date.parse(a.t))
+  return (
+    events
+      .filter((event) => matchEvent(event, filters, time))
+      .filter((event) => !needle || EVENT_FIELDS.some((field) => contains(event[field], needle)))
+      // ISO UTC times sort as text.
+      .sort((a, b) => (a.t < b.t ? 1 : a.t > b.t ? -1 : 0))
+  )
 }
 
 /** Candidates whose fields or lists contain the text, ignoring case; order is kept. */
