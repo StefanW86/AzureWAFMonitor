@@ -1,0 +1,68 @@
+# Checks every push; on main (every merge) it also publishes a GitHub release with the delivery zip.
+name: Release
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Windows: the checks run Pester under pwsh and Windows PowerShell 5.1.
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          npm ci
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/Install-DevDependencies.ps1 -SkipPlaywright
+
+      # No E2E in CI: lint, Pester (pwsh + 5.1) and node --test only.
+      - name: Check (lint, Pester pwsh + 5.1, node --test)
+        shell: pwsh
+        run: ./tools/Invoke-Check.ps1
+
+  release:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build zip
+        id: zip
+        shell: pwsh
+        run: |
+          $base = (Get-Content -Path package.json -Raw | ConvertFrom-Json).version
+          $version = "$base-build.${{ github.run_number }}"
+          ./tools/New-ReleaseZip.ps1 -Version $version
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.zip.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "dist/AzureWAFMonitor-$VERSION.zip" \
+            --target "$GITHUB_SHA" \
+            --title "AzureWAFMonitor $VERSION" \
+            --generate-notes \
+            --latest
