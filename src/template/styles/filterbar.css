@@ -42,3 +42,35 @@
   line-height: 1;
   padding: 2px 6px;
 }
+
+.time-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.time-input {
+  background: #111833;
+  color: var(--text);
+  border: 1px solid #1e2a4a;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font: inherit;
+  color-scheme: dark;
+}
+
+.time-input[aria-invalid="true"] {
+  border-color: #e5484d;
+}
+
+.time-error {
+  color: #ffb3b6;
+  font-size: 12px;
+}
+
+.filter-hint {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}

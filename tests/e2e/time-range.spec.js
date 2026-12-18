@@ -6,7 +6,7 @@ const chip = (page) => page.getByRole('button', { name: /^Filter Zeit .* entfern
 const hhmm = (ms) => new Date(ms).toISOString().slice(11, 16)
 const input = (ms) => new Date(ms).toISOString().slice(0, 16)
 
-// A range of 3:16 h ending an hour before the data end, starting at minute 7 (off the 5 min grid).
+// A range of 3:16 h ending an hour before the data end, starting at minute 7 (off the bucket grid).
 async function sampleRange(page) {
   await openDashboard(page, 'sample')
   const end = Date.parse(`${await von(page).getAttribute('max')}Z`)
@@ -21,9 +21,13 @@ test('typing Von and Bis sets the time chip, filters the events and explains the
   await von(page).fill(input(from))
   await bis(page).fill(input(to))
 
-  await expect(chip(page)).toHaveAccessibleName(new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`))
+  await expect(chip(page)).toHaveAccessibleName(
+    new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`),
+  )
   expect(page.url()).toContain(`t=${from / 60000}-${to / 60000}`)
-  await expect(page.getByText(/gerundet auf .* \(Raster 5 min\)\. Events minutengenau\./)).toBeVisible()
+  await expect(
+    page.getByText(/gerundet auf .* \(Raster \d+ (min|h)\)\. Events minutengenau\./),
+  ).toBeVisible()
   const times = await page
     .getByRole('region', { name: 'Events durchsuchen' })
     .locator('tbody tr td:first-child')
@@ -44,10 +48,14 @@ test('Bis before Von shows an error and keeps the previous range', async ({ page
   await bis(page).fill(input(from - 60 * 60000))
   await expect(page.getByRole('alert')).toHaveText('Bis muss nach Von liegen.')
   await expect(bis(page)).toHaveAttribute('aria-invalid', 'true')
-  await expect(chip(page)).toHaveAccessibleName(new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`))
+  await expect(chip(page)).toHaveAccessibleName(
+    new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`),
+  )
 })
 
-test('dragging on the chart fills Von and Bis; removing the chip empties them', async ({ page }) => {
+test('dragging on the chart fills Von and Bis; removing the chip empties them', async ({
+  page,
+}) => {
   await openDashboard(page, 'sample')
   const canvas = page.locator('[_echarts_instance_] canvas').first()
   const box = await canvas.boundingBox()

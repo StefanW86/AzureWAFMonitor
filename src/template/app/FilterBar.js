@@ -1,6 +1,8 @@
 import { formatMinute } from '#app/format.js'
 import { html } from '#app/html.js'
 import { model } from '#app/model.js'
+import { TimeRangeFields } from '#app/TimeRangeFields.js'
+import { roundingHint } from '#app/timeRange.js'
 
 const dimLabels = {
   action: 'Aktion',
@@ -31,6 +33,7 @@ function Chip({ label, onRemove }) {
 }
 
 export function FilterBar({ state, actions }) {
+  const hint = roundingHint(state.time, model.meta.stepMinutes, state.tz)
   const chips = Object.entries(state.filters).flatMap(([dim, values]) =>
     values.map((value) => ({ dim, value })),
   )
@@ -51,6 +54,13 @@ export function FilterBar({ state, actions }) {
           </label>
         `
       })}
+      <${TimeRangeFields}
+        key=${`${state.time?.from}-${state.time?.to}-${state.tz}`}
+        time=${state.time}
+        zone=${state.tz}
+        meta=${model.meta}
+        onRange=${(time) => actions.setTimeRange(time?.from ?? null, time?.to)}
+      />
       ${chips.map(
         ({ dim, value }) => html`
           <${Chip}
@@ -72,6 +82,7 @@ export function FilterBar({ state, actions }) {
           Alle zurücksetzen
         </button>`
       }
+      ${hint && html`<p class="filter-hint">${hint}</p>`}
     </section>
   `
 }
