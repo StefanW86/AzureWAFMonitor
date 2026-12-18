@@ -36,7 +36,9 @@
     $ips = [int]$Candidate.Ips
     $fIp = if ($ips -le 1) { 0 } else { [math]::Min(1.0, [math]::Log($ips) / [math]::Log(50)) }
     $fWidth = [math]::Min(1.0, ($Candidate.Uris + $Candidate.Hosts - 2) / 10)
-    $fTime = [math]::Min(1.0, $Candidate.ActiveHours / $Hours)
+    # KQL bins count partial hours at both range edges, so the count can exceed $Hours
+    $activeHours = [math]::Min([int]$Candidate.ActiveHours, $Hours)
+    $fTime = $activeHours / $Hours
     $fHarmless = 1 - (& $average @($rules | ForEach-Object { [math]::Min(1.0, ($_ - 1) / 9) }))
     $score = [math]::Round(0.35 * $fIp + 0.15 * $fWidth + 0.2 * $fTime + 0.3 * $fHarmless, 2, [MidpointRounding]::AwayFromZero)
 
@@ -51,7 +53,7 @@
         factors = @(
             & $factor "$ips verschiedene Client-IPs" $fIp
             & $factor "$($Candidate.Uris) URIs auf $($Candidate.Hosts) Host(s)" $fWidth
-            & $factor "aktiv in $($Candidate.ActiveHours) von $Hours Stunden" $fTime
+            & $factor "aktiv in $activeHours von $Hours Stunden" $fTime
             & $factor ("Ø {0} Regeln je beteiligter IP" -f (& $average $rules).ToString('0.0', $german)) $fHarmless
         )
     }
