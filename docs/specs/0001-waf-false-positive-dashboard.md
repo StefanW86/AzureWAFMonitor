@@ -1,6 +1,6 @@
 # 0001 – Spec: WAF-False-Positive-Dashboard aus Log Analytics
 
-- **Status:** In Progress · **Datum:** 2026-12-17
+- **Status:** Done · **Datum:** 2026-12-17
 - **Quelle:** [Plan 0001](../plans/0001-waf-false-positive-dashboard.md) · **Fortschritt:** [tasks.json](0001-waf-false-positive-dashboard.tasks.json)
 - **Größe:** groß (8 Aufgaben, neues Projekt, externe Integration Log Analytics, > 800 Zeilen) → Orchestrator + Subagenten
 - **Umsetzung:** Skill `stefan:implement`, Branch `feature/0001-waf-false-positive-dashboard`
