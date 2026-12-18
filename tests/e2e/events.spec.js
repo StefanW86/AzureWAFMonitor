@@ -71,3 +71,45 @@ test('the score of a candidate link uses the German decimal comma', async ({ pag
       .first(),
   ).toHaveText(/^\d,\d\d · öffnen$/)
 })
+
+test('a click on host, uri, action or message in the table sets its filter without a dialog', async ({
+  page,
+}) => {
+  await openDashboard(page, 'sample')
+  const row = search(page).getByRole('row').filter({ hasText: 'Blocked' }).first()
+  const host = await row.getByRole('button', { name: /\.example$/ }).innerText()
+  await row.getByRole('button', { name: host }).click()
+  await expect(page.getByRole('button', { name: `Filter Host ${host} entfernen` })).toBeVisible()
+  await expect(dialog(page)).toBeHidden()
+
+  const first = search(page).getByRole('row').filter({ hasText: 'Blocked' }).first()
+  await first.getByRole('button', { name: 'Filter Aktion Blocked' }).click()
+  await expect(page.getByRole('button', { name: 'Filter Aktion Blocked entfernen' })).toBeVisible()
+
+  const uri = first.getByRole('button', { name: /^\// })
+  const path = (await uri.innerText()).split('?')[0]
+  await uri.click()
+  await expect(page.getByRole('button', { name: `Filter URI ${path} entfernen` })).toBeVisible()
+
+  const rule = await first.getByRole('cell').nth(2).innerText()
+  await first.getByRole('button', { name: /Anomaly Score Exceeded/ }).click()
+  await expect(page.getByRole('button', { name: `Filter Regel ${rule} entfernen` })).toBeVisible()
+  await expect(dialog(page)).toBeHidden()
+})
+
+test('host and uri in the request detail set their filter and close the dialog', async ({
+  page,
+}) => {
+  await openBlockedRequest(page)
+  const host = await dialog(page).getByRole('button', { name: /\.example$/ }).innerText()
+  await dialog(page).getByRole('button', { name: host }).click()
+  await expect(dialog(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: `Filter Host ${host} entfernen` })).toBeVisible()
+
+  await openBlockedRequest(page)
+  const uri = dialog(page).getByRole('button', { name: /^\// })
+  const path = (await uri.innerText()).split('?')[0]
+  await uri.click()
+  await expect(dialog(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: `Filter URI ${path} entfernen` })).toBeVisible()
+})
