@@ -55,8 +55,8 @@
         "REQ-10",
         "REQ-11"
       ],
-      "status": "todo",
-      "commit": null,
+      "status": "done",
+      "commit": "8614d4b",
       "notes": ""
     },
     {
