@@ -107,16 +107,22 @@
     $facts = & $convert (& $sliced 'Facts' @{ STEP = "$($step)m" }) 'Count'
     $events = & $convert (& $sliced 'Events' @{} $MaxEvents) 'AnomalyScore'
     $whole = {
-        param([string]$Name)
-        $result = & $query $Name $From $To
+        param([string]$Name, [hashtable]$Values = @{})
+        $result = & $query $Name $From $To $Values
         if ($result.Truncated) {
             throw ('Zu viele Daten für die FP-Auswertung im Zeitraum {0:yyyy-MM-dd HH:mm:ss} – {1:yyyy-MM-dd HH:mm:ss} UTC; bitte Zeitraum oder -GatewayName eingrenzen' -f $From, $To)
         }
         , $result.Rows
     }
-    $candidates = & $convert (& $whole 'Candidates') `
+    $candidates = & $convert (& $whole 'Candidates' @{ STEP = "$($step)m" }) `
         'Events', 'Requests', 'BlockedRequests', 'Ips', 'Uris', 'Hosts', 'ActiveHours', 'Selectors' `
-        'SampleValues', 'SampleUris', 'IpList'
+        'SampleValues', 'SampleUris', 'IpList', 'HostList', 'UriList'
+    foreach ($row in $candidates) {
+        # Parsed from the raw JSON text: ConvertFrom-Json turns ISO dates into local or culture-formatted values.
+        $row.Buckets = [datetime[]]@([regex]::Matches([string]$row.Buckets, '"([^"]+)"') | ForEach-Object {
+                [datetime]::Parse($_.Groups[1].Value, [cultureinfo]::InvariantCulture, 'AdjustToUniversal')
+            })
+    }
     $ipRules = & $convert (& $whole 'IpRules') 'Rules'
 
     $total = [long]0

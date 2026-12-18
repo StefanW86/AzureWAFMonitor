@@ -17,6 +17,9 @@
             Buckets = [datetime[]]@($bucketTimes)
         }
     }
+    # Step 60 from 00:00: 08:00 is bucket 8, 09:00 bucket 9; the day before lies outside the range.
+    $script:bucketTimes = @('2026-12-16T09:00:00Z', '2026-12-16T08:00:00Z', '2026-12-15T23:00:00Z') |
+        ForEach-Object { [datetime]::Parse($_, [cultureinfo]::InvariantCulture, 'AdjustToUniversal') }
     $candidates = @(
         & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
         & $row '920230' '' 'ARGS' 'q' 60 @('10.0.0.1', '10.0.0.2') @('%2541' * 20)
@@ -25,9 +28,6 @@
         [pscustomobject]@{ ClientIp = '192.0.2.66'; Rules = 40 }
         [pscustomobject]@{ ClientIp = '10.0.0.1'; Rules = 1 }
     )
-    # Step 60 from 00:00: 08:00 is bucket 8, 09:00 bucket 9; the day before lies outside the range.
-    $script:bucketTimes = @('2026-12-16T09:00:00Z', '2026-12-16T08:00:00Z', '2026-12-15T23:00:00Z') |
-        ForEach-Object { [datetime]::Parse($_, [cultureinfo]::InvariantCulture, 'AdjustToUniversal') }
     $from = [datetime]::new(2026, 12, 16, 0, 0, 0, [DateTimeKind]::Utc)
     $to = [datetime]::new(2026, 12, 16, 23, 30, 0, [DateTimeKind]::Utc)
     $script:result = @(ConvertTo-WafCandidate -Candidates $candidates -IpRules $ipRules -From $from -To $to -StepMinutes 60)

@@ -13,6 +13,8 @@
         Start of the range (UTC).
     .PARAMETER To
         End of the range (UTC).
+    .PARAMETER StepMinutes
+        Bucket width of the facts; bucket indexes count from From rounded down to it.
     .PARAMETER IncludeFullValues
         Keeps sample values unshortened and unmasked.
     .EXAMPLE
@@ -28,11 +30,27 @@
         [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$IpRules,
         [Parameter(Mandatory)][datetime]$From,
         [Parameter(Mandatory)][datetime]$To,
+        [Parameter(Mandatory)][ValidateRange(1, 1440)][int]$StepMinutes,
         [switch]$IncludeFullValues
     )
 
     $ErrorActionPreference = 'Stop'
     $hours = [int][math]::Ceiling(($To - $From).TotalHours)
+    $epoch = [datetime]::new(1970, 1, 1, 0, 0, 0, [DateTimeKind]::Utc)
+    $minutes = { param([datetime]$Value) [long][math]::Floor(($Value.ToUniversalTime() - $epoch).TotalMinutes) }
+    $origin = [math]::Floor((& $minutes $From) / $StepMinutes) * $StepMinutes
+    $end = & $minutes $To
+    $bucketIndexes = {
+        param([object[]]$Buckets)
+        $indexes = foreach ($bucket in $Buckets) {
+            if ($null -eq $bucket) { continue }
+            $start = & $minutes $bucket
+            if ($start -ge $origin -and $start -lt $end) {
+                [int](($start - $origin) / $StepMinutes)
+            }
+        }
+        , [int[]]@($indexes | Sort-Object -Unique)
+    }
     $rulesByIp = @{}
     foreach ($ip in $IpRules) {
         $rulesByIp[$ip.ClientIp] = $ip.Rules
@@ -63,6 +81,9 @@
                 })
             sampleUris      = @($row.SampleUris)
             ipList          = @($row.IpList)
+            hostList        = @($row.HostList | Where-Object { $_ })
+            uriList         = @($row.UriList | Where-Object { $_ })
+            buckets         = & $bucketIndexes @($row.Buckets)
             score           = $rating.score
             level           = $rating.level
             factors         = $rating.factors

@@ -156,11 +156,12 @@
 
     $uriPath = { param($Uri) ($Uri -split '\?', 2)[0] }
 
+    # Aligned to the step in epoch time, like KQL bin().
+    $bucketTicks = [long]$step * [TimeSpan]::TicksPerMinute
+    $bucketOf = { param([datetime]$Time) [datetime]::new([math]::Floor($Time.ToUniversalTime().Ticks / $bucketTicks) * $bucketTicks, [DateTimeKind]::Utc) }
     $factIndex = [ordered]@{}
     foreach ($wafEvent in $events) {
-        # Aligned to the step in epoch time, like KQL bin().
-        $bucketTicks = [long]$step * [TimeSpan]::TicksPerMinute
-        $bucket = [datetime]::new([math]::Floor($wafEvent.TimeGenerated.ToUniversalTime().Ticks / $bucketTicks) * $bucketTicks, [DateTimeKind]::Utc)
+        $bucket = & $bucketOf $wafEvent.TimeGenerated
         $path = & $uriPath $wafEvent.Uri
         $key = "$($bucket.Ticks)|$($wafEvent.Action)|$($wafEvent.RuleId)|$($wafEvent.ClientIp)|$($wafEvent.Host)|$path|$($wafEvent.Gateway)|$($wafEvent.Policy)"
         if (-not $factIndex.Contains($key)) {
@@ -200,6 +201,9 @@
             SampleValues    = [string[]]@($rows.MatchValue | Select-Object -Unique -First 5)
             SampleUris      = [string[]]@($uris | Select-Object -First 5)
             IpList          = [string[]]$ips
+            HostList        = [string[]]@($rows.Host | Select-Object -Unique)
+            UriList         = [string[]]$uris
+            Buckets         = [datetime[]]@($rows | ForEach-Object { & $bucketOf $_.TimeGenerated } | Sort-Object -Unique)
         }
     }
 
