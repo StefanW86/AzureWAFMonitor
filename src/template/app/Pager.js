@@ -1,14 +1,16 @@
 import { useState } from 'preact/hooks'
 import { formatNumber } from '#app/format.js'
 import { html } from '#app/html.js'
-import { loadPageSize, PAGE_SIZES, paginate } from '#app/paging.js'
+import { loadPageSize, PAGE_SIZES, paginate, savePageSize } from '#app/paging.js'
 
 /**
  * Pages `rows` with a page size stored under `storageKey`. Any change of `resetOn`
  * (filters, time range, search) or of the size returns to page 1.
  */
+const storage = () => localStorage
+
 export function usePager(rows, storageKey, resetOn) {
-  const [size, setSize] = useState(() => loadPageSize(localStorage, storageKey))
+  const [size, setSize] = useState(() => loadPageSize(storage, storageKey))
   const signature = JSON.stringify([resetOn, size])
   const [position, setPosition] = useState({ page: 1, signature })
   const page = position.signature === signature ? position.page : 1
@@ -18,7 +20,7 @@ export function usePager(rows, storageKey, resetOn) {
     size,
     setPage: (next) => setPosition({ page: next, signature }),
     setSize: (next) => {
-      localStorage.setItem(storageKey, String(next))
+      savePageSize(storage, storageKey, next)
       setSize(next)
     },
   }

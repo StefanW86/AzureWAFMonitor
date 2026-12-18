@@ -33,7 +33,7 @@ test('no rows give no pages', () => {
 })
 
 test('a stored page size is used only if it is one of the offered sizes', () => {
-  const storage = (value) => ({ getItem: (key) => (key === 'k' ? value : null) })
+  const storage = (value) => () => ({ getItem: (key) => (key === 'k' ? value : null) })
   assert.equal(loadPageSize(storage('50'), 'k'), 50)
   assert.equal(loadPageSize(storage('500'), 'k'), 500)
   assert.equal(loadPageSize(storage('7'), 'k'), 20)
@@ -42,13 +42,8 @@ test('a stored page size is used only if it is one of the offered sizes', () => 
 })
 
 test('blocked storage falls back to 20 and saving does not throw', () => {
-  const blocked = {
-    getItem: () => {
-      throw new Error('SecurityError')
-    },
-    setItem: () => {
-      throw new Error('SecurityError')
-    },
+  const blocked = () => {
+    throw new Error('SecurityError')
   }
   assert.equal(loadPageSize(blocked, 'k'), 20)
   assert.doesNotThrow(() => savePageSize(blocked, 'k', 50))
@@ -56,6 +51,6 @@ test('blocked storage falls back to 20 and saving does not throw', () => {
 
 test('a saved page size is stored as text', () => {
   const stored = new Map()
-  savePageSize({ setItem: (key, value) => stored.set(key, value) }, 'k', 50)
+  savePageSize(() => ({ setItem: (key, value) => stored.set(key, value) }), 'k', 50)
   assert.equal(stored.get('k'), '50')
 })

@@ -43,10 +43,12 @@ let WafEvents = union isfuzzy=true
         extract(DataPattern, 2, DetailedData),
         extract(DetailPattern, 2, DetailedMessage)),
     MatchValue = iff(isnotempty(DataVar), extract(DataPattern, 3, DetailedData), "")
+// Path without scheme, host and query, like uriPath() in the dashboard.
+| extend UriRest = extract(@"^(?:[a-zA-Z][a-zA-Z0-9+.-]*://[^/]*)?([^?]*)", 1, RequestUri)
 | extend
     Host = Hostname,
     Uri = RequestUri,
-    UriPath = tostring(split(RequestUri, "?")[0]),
+    UriPath = iff(isempty(UriRest), "/", UriRest),
     Policy = iff(isempty(PolicyId), "(Gateway-Policy)", extract(@"([^/]*)$", 1, PolicyId)),
     AnomalyScore = toint(extract(@"Total (Inbound )?Score: (\d+)", 2, Message)),
     SelectorKey = replace_regex(Selector, @"([0-9a-fA-F-]{6,}|\d+)$", "*")

@@ -17,8 +17,21 @@ export function paginate(rows, page, size) {
   }
 }
 
-/** The stored page size if it is one of PAGE_SIZES, else the first one. */
+/** The stored page size if it is one of PAGE_SIZES, else the first one (also when storage is blocked). */
+// storage returns the Storage: reading localStorage itself throws when storage is blocked.
 export function loadPageSize(storage, key) {
-  const size = Number(storage.getItem(key))
-  return PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0]
+  try {
+    const size = Number(storage().getItem(key))
+    return PAGE_SIZES.includes(size) ? size : PAGE_SIZES[0]
+  } catch {
+    return PAGE_SIZES[0]
+  }
+}
+
+export function savePageSize(storage, key, size) {
+  try {
+    storage().setItem(key, String(size))
+  } catch {
+    // Storage may be blocked; the size then lasts until the page is reloaded.
+  }
 }
