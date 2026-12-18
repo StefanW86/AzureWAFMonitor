@@ -75,3 +75,13 @@ test('no hint for a range on the grid or without a range', () => {
   assert.equal(roundingHint(time, 5, 'utc'), null)
   assert.equal(roundingHint(null, 5, 'utc'), null)
 })
+
+test('a data range with seconds gives whole minutes for an empty field', () => {
+  const withSeconds = { ...meta, from: '2026-12-16T00:00:42Z', to: '2026-12-17T00:00:42Z' }
+  assert.deepEqual(resolveRange('', '2026-12-16T11:23', 'utc', withSeconds), {
+    time: { from: minute('2026-12-16T00:00:00Z'), to: minute('2026-12-16T11:23:00Z') },
+  })
+  assert.deepEqual(resolveRange('2026-12-16T08:07', '', 'utc', withSeconds), {
+    time: { from: minute('2026-12-16T08:07:00Z'), to: minute('2026-12-17T00:01:00Z') },
+  })
+})

@@ -72,3 +72,11 @@ test('dragging on the chart fills Von and Bis; removing the chip empties them', 
   await expect(von(page)).toHaveValue('')
   await expect(bis(page)).toHaveValue('')
 })
+
+test('only Von filters up to the end of the data', async ({ page }) => {
+  const { from } = await sampleRange(page)
+  await von(page).fill(input(from))
+  await expect(chip(page)).toBeVisible()
+  expect(page.url()).toMatch(new RegExp(`t=${from / 60000}-\\d+$`))
+  await expect(bis(page)).toHaveValue('')
+})
