@@ -1,10 +1,13 @@
 import { ActionBadge } from '#app/ActionBadge.js'
+import { BlockReasonBox } from '#app/BlockReasonBox.js'
+import { blockReason } from '#app/blockReason.js'
 import { Dialog } from '#app/Dialog.js'
-import { formatScore, formatTime } from '#app/format.js'
+import { uriPath } from '#app/filter.js'
+import { formatMatchVariable, formatScore, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
+import { eventsByTx } from '#app/model.js'
 
-const matched = ({ matchVar, selector, value }) =>
-  matchVar ? `${matchVar}${selector ? `:${selector}` : ''} = ${value}` : '–'
+const matched = (event) => (event.matchVar ? `${formatMatchVariable(event)} = ${event.value}` : '–')
 
 function scoreLabel(events) {
   const scored = events.filter((event) => event.score != null)
@@ -19,10 +22,16 @@ function scoreLabel(events) {
 }
 
 export function RequestDetail({ model, state, actions }) {
-  const events = model.events.filter((event) => event.tx === state.tx)
+  const events = eventsByTx.get(state.tx) ?? []
   if (!state.tx || events.length === 0) return null
   const [first] = events
   const score = scoreLabel(events)
+  const reason = blockReason(events)
+  const triggers = new Set(reason?.triggers)
+  const filterAndClose = (dim, value) => {
+    actions.addFilter(dim, value)
+    actions.closeDialog()
+  }
   const scores = new Map(model.candidates.map((candidate) => [candidate.id, candidate.score]))
 
   return html`
@@ -37,26 +46,24 @@ export function RequestDetail({ model, state, actions }) {
       <dl class="rd-facts">
         <dt>Client-IP</dt>
         <dd>
-          <button
-            type="button"
-            class="link-button mono"
-            onClick=${() => {
-              actions.addFilter('ip', first.ip)
-              actions.closeDialog()
-            }}
-          >
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('ip', first.ip)}>
             ${first.ip}
           </button>
         </dd>
         <dt>Host</dt>
-        <dd class="mono">${first.host}</dd>
+        <dd>
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('host', first.host)}>
+            ${first.host}
+          </button>
+        </dd>
         <dt>URI</dt>
-        <dd class="mono">${first.uri}</dd>
+        <dd>
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('uri', uriPath(first.uri))}>
+            ${first.uri}
+          </button>
+        </dd>
       </dl>
-      <p class="rd-hint">
-        Schwelle der Blocking-Evaluation ist typischerweise 5. Ein höherer Score bedeutet, dass mehrere
-        Regeln exkludiert werden müssen, damit der Request durchgeht.
-      </p>
+      ${reason && html`<${BlockReasonBox} reason=${reason} truncated=${model.meta.truncated} />`}
       <table class="events-table">
         <thead>
           <tr><th>Aktion</th><th>Regel</th><th>Gruppe</th><th>Gematchte Variable</th><th>Meldung</th><th>FP-Kandidat</th></tr>
@@ -64,8 +71,11 @@ export function RequestDetail({ model, state, actions }) {
         <tbody>
           ${events.map(
             (event, index) => html`
-              <tr key=${index}>
-                <td><${ActionBadge} action=${event.action} /></td>
+              <tr key=${index} class=${triggers.has(event) ? 'rd-trigger' : undefined}>
+                <td>
+                  <${ActionBadge} action=${event.action} />
+                  ${triggers.has(event) && html`<div class="rd-trigger-label">Auslöser</div>`}
+                </td>
                 <td class="mono">${event.ruleId}</td>
                 <td>${event.ruleGroup}</td>
                 <td class="mono">${matched(event)}</td>

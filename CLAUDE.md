@@ -11,7 +11,7 @@
 
 - E2E: Playwright öffnet `file://`-HTMLs aus `.e2e/` (erzeugt per `globalSetup`), CDN wird auf `node_modules` umgeleitet. Kein Server, keine DB.
 - Test-Geräte: `desktop` 1440×900; Randgeräte `narrow` 1280×800 und `wide` 1920×1080. Nur Desktop-Chromium, nur Dark Theme.
-- Design: https://claude.ai/artifact/Er3kJ7Z9toioekUyUSfFLX#page-p0001 · Spec: `docs/specs/0001-waf-false-positive-dashboard.md`
+- Design: https://claude.ai/artifact/Er3kJ7Z9toioekUyUSfFLX (Seiten `p0001`, `p0002`) · Specs: `docs/specs/0001-…`, `docs/specs/0002-dashboard-filter-paging-blockgrund.md`
 - `.ps1` als UTF-8 mit BOM (5.1). Code und Kommentare auf Englisch, Meldungen und UI auf Deutsch.
 - Integrationstest gegen Log Analytics nur mit `$env:WAF_TEST_WORKSPACE_ID`.
 - Integration: main, merge

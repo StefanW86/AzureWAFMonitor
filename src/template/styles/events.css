@@ -7,13 +7,13 @@
   white-space: nowrap;
 }
 
-.events-form {
+.search-form {
   display: flex;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.events-form input {
+.search-form input {
   flex: 1;
   background: #0f1630;
   border: 1px solid #26314f;
@@ -86,4 +86,27 @@
 .badge-neutral {
   background: #1d2a52;
   color: #c3d4ff;
+}
+
+.filter-value {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted #5a6a99;
+  text-underline-offset: 3px;
+}
+
+.filter-value:hover {
+  color: #c3d4ff;
+  text-decoration-color: #93b4ff;
+}
+
+.event-triggers {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
 }

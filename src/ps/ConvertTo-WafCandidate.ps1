@@ -63,6 +63,9 @@
                 })
             sampleUris      = @($row.SampleUris)
             ipList          = @($row.IpList)
+            hostList        = @($row.HostList | Where-Object { $_ })
+            uriList         = @($row.UriList | Where-Object { $_ })
+            buckets         = [long[]]@($row.Buckets | Where-Object { $null -ne $_ })
             score           = $rating.score
             level           = $rating.level
             factors         = $rating.factors

@@ -109,7 +109,8 @@ export function useHashState(dims) {
         tx: undefined,
       })),
     resetFilters: () => update({ filters: {}, time: null }),
-    setTimeRange: (from, to) => update({ time: from == null ? null : { from, to } }),
+    /** time is {from, to} in epoch minutes or null. */
+    setTimeRange: (time) => update({ time }),
     setTz: (tz) => update({ tz }),
     openCandidate: (cand) => update({ cand, tx: undefined }),
     openRequest: (tx) => update({ tx, cand: undefined }),

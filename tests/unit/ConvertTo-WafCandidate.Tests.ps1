@@ -13,8 +13,11 @@
             RuleGroup = $RuleGroup; MatchVar = $MatchVar; SelectorKey = $SelectorKey; Events = 12; Requests = 10
             BlockedRequests = 3; Ips = $Ips; Uris = 2; Hosts = 1; ActiveHours = 4; Selectors = 1
             SampleValues = $SampleValues; SampleUris = [string[]]@('/search', '/list'); IpList = $IpList
+            HostList = [string[]]@('shop.example'); UriList = [string[]]@('/search', '/list')
+            Buckets = [long[]]@($bucketTimes)
         }
     }
+    $script:bucketTimes = @(29431920, 29431980)
     $candidates = @(
         & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
         & $row '920230' '' 'ARGS' 'q' 60 @('10.0.0.1', '10.0.0.2') @('%2541' * 20)
@@ -60,5 +63,21 @@ Describe 'ConvertTo-WafCandidate' {
         @($first.ipList) | Should -Be @('10.0.0.1', '10.0.0.2')
         @($first.sampleUris) | Should -Be @('/search', '/list')
         @($first.sampleValues) | Should -Be @(('%2541' * 8) + [char]0x2026)
+    }
+
+    It 'copies bucket starts, hosts and uris' {
+        $first = $result[0]
+        @($first.buckets) | Should -Be @(29431920, 29431980)
+        @($first.hostList) | Should -Be @('shop.example')
+        @($first.uriList) | Should -Be @('/search', '/list')
+    }
+
+    It 'gives a row without buckets, hosts and uris empty lists' {
+        $bare = & $row '942110' '' 'ARGS' 'q' 1 @('192.0.2.66') @('x')
+        $bare.Buckets = $null; $bare.HostList = $null; $bare.UriList = $null
+        $one = ConvertTo-WafCandidate -Candidates @($bare) -IpRules @() -From $from -To $to
+        @($one.buckets).Count | Should -Be 0
+        @($one.hostList).Count | Should -Be 0
+        @($one.uriList).Count | Should -Be 0
     }
 }

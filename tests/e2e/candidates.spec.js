@@ -179,3 +179,27 @@ test('the copy result is announced politely and the hint has its spacing', async
   await dialog(page).getByRole('button', { name: 'Block kopieren' }).click()
   await expect(dialog(page).locator('[aria-live="polite"]')).toHaveText('Kopiert')
 })
+
+test('the candidate search narrows the table and pages through the hits', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const pager = table(page).getByRole('navigation', { name: 'Seiten FP-Kandidaten' })
+  await expect(pager).toContainText('Zeige 1–4 von 4')
+  await expect(pager.getByRole('button', { name: 'Nächste Seite' })).toBeDisabled()
+
+  await table(page).getByRole('searchbox', { name: 'Kandidaten durchsuchen' }).fill('SESSIONID')
+  await page.keyboard.press('Enter')
+  await expect(dataRows(page)).toHaveCount(1)
+  await expect(dataRows(page)).toContainText('sessionId')
+
+  await table(page).getByRole('searchbox', { name: 'Kandidaten durchsuchen' }).fill('gibt es nicht')
+  await table(page).getByRole('button', { name: 'Suchen' }).click()
+  await expect(table(page).getByText('Keine FP-Kandidaten für diese Filter')).toBeVisible()
+  await expect(pager).toBeHidden()
+})
+
+test('the dialog of a candidate with blocked requests names their number', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await dataRows(page).filter({ hasText: 'sessionId' }).getByRole('cell').nth(3).click()
+  await expect(dialog(page).getByText(/^Beteiligt an [\d.]+ blockierten Requests$/)).toBeVisible()
+  await expect(dialog(page)).not.toContainText('davon')
+})

@@ -1,6 +1,8 @@
-import { formatMinute } from '#app/format.js'
+import { formatRange } from '#app/format.js'
 import { html } from '#app/html.js'
 import { model } from '#app/model.js'
+import { TimeRangeFields } from '#app/TimeRangeFields.js'
+import { roundingHint } from '#app/timeRange.js'
 
 const dimLabels = {
   action: 'Aktion',
@@ -13,14 +15,6 @@ const dimLabels = {
 }
 const selects = ['gateway', 'policy', 'host']
 
-function timeLabel({ from, to }, tz) {
-  const [fromDate, fromTime] = formatMinute(new Date(from * 60000).toISOString(), tz).split(' ')
-  const [toDate, toTime] = formatMinute(new Date(to * 60000).toISOString(), tz).split(' ')
-  return fromDate === toDate
-    ? `Zeit ${fromTime}–${toTime}`
-    : `Zeit ${fromDate} ${fromTime}–${toDate} ${toTime}`
-}
-
 function Chip({ label, onRemove }) {
   return html`
     <span class="chip">
@@ -31,6 +25,7 @@ function Chip({ label, onRemove }) {
 }
 
 export function FilterBar({ state, actions }) {
+  const hint = roundingHint(state.time, model.meta.stepMinutes, state.tz)
   const chips = Object.entries(state.filters).flatMap(([dim, values]) =>
     values.map((value) => ({ dim, value })),
   )
@@ -51,6 +46,13 @@ export function FilterBar({ state, actions }) {
           </label>
         `
       })}
+      <${TimeRangeFields}
+        key=${`${state.time?.from}-${state.time?.to}-${state.tz}`}
+        time=${state.time}
+        zone=${state.tz}
+        meta=${model.meta}
+        onRange=${actions.setTimeRange}
+      />
       ${chips.map(
         ({ dim, value }) => html`
           <${Chip}
@@ -62,7 +64,7 @@ export function FilterBar({ state, actions }) {
       ${
         state.time &&
         html`<${Chip}
-          label=${timeLabel(state.time, state.tz)}
+          label=${`Zeit ${formatRange(state.time, state.tz)}`}
           onRemove=${() => actions.setTimeRange(null)}
         />`
       }
@@ -72,6 +74,7 @@ export function FilterBar({ state, actions }) {
           Alle zurücksetzen
         </button>`
       }
+      ${hint && html`<p class="filter-hint">${hint}</p>`}
     </section>
   `
 }

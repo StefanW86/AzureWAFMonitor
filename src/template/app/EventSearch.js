@@ -1,35 +1,48 @@
 import { useState } from 'preact/hooks'
 import { ActionBadge } from '#app/ActionBadge.js'
+import { blockReason } from '#app/blockReason.js'
+import { FilterValue } from '#app/FilterValue.js'
+import { uriPath } from '#app/filter.js'
 import { formatNumber, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
-import { MAX_ROWS, searchEvents } from '#app/search.js'
+import { eventsByTx } from '#app/model.js'
+import { Pager, usePager } from '#app/Pager.js'
+import { SearchForm } from '#app/SearchForm.js'
+import { searchEvents } from '#app/search.js'
+
+function Triggers({ event, actions }) {
+  const triggers = blockReason(eventsByTx.get(event.tx) ?? [])?.triggers ?? []
+  if (triggers.length === 0) return null
+  const ids = [...new Set(triggers.map((trigger) => trigger.ruleId))]
+  return html`
+    <div class="event-triggers">
+      Auslöser: ${ids.map(
+        (id, index) => html`
+          ${index > 0 && ', '}
+          <${FilterValue} key=${id} mono label=${`Filter Regel ${id}`} onFilter=${() => actions.addFilter('rule', id)}>
+            ${id}
+          <//>
+        `,
+      )}
+    </div>
+  `
+}
 
 export function EventSearch({ model, state, actions }) {
-  const [text, setText] = useState('')
   const [query, setQuery] = useState('')
-  const { rows, total } = searchEvents(model.events, state.filters, state.time, query)
-  const search = (event) => {
-    event.preventDefault()
-    setQuery(text)
-  }
+  const hits = searchEvents(model.events, state.filters, state.time, query)
+  const pager = usePager(hits, 'waf.pageSize.events', [state.filters, state.time, query])
 
   return html`
     <section class="panel events" aria-labelledby="events-title">
       <h2 id="events-title">Events durchsuchen</h2>
-      <form class="events-form" onSubmit=${search}>
-        <label class="visually-hidden" for="event-query">Suchbegriff</label>
-        <input
-          id="event-query"
-          type="search"
-          placeholder="IP, Host, URI, Regel, Meldung oder Selector"
-          value=${text}
-          onInput=${(event) => setText(event.target.value)}
-        />
-        <button type="submit" class="button">Suchen</button>
-      </form>
-      <p class="events-count">
-        ${formatNumber(total)} Events${total > MAX_ROWS ? ` · Zeige ${MAX_ROWS} von ${formatNumber(total)} – Suche eingrenzen` : ''}
-      </p>
+      <${SearchForm}
+        id="event-query"
+        label="Suchbegriff"
+        placeholder="IP, Host, URI, Regel, Meldung oder Selector"
+        onSearch=${setQuery}
+      />
+      <p class="events-count">${formatNumber(hits.length)} Events</p>
       <table class="events-table">
         <thead>
           <tr>
@@ -37,7 +50,7 @@ export function EventSearch({ model, state, actions }) {
           </tr>
         </thead>
         <tbody>
-          ${rows.map(
+          ${pager.rows.map(
             (event, index) => html`
               <tr
                 key=${index}
@@ -46,28 +59,30 @@ export function EventSearch({ model, state, actions }) {
                 onKeyDown=${(key) => key.target === key.currentTarget && key.key === 'Enter' && actions.openRequest(event.tx)}
               >
                 <td class="mono">${formatTime(event.t, state.tz)}</td>
-                <td><${ActionBadge} action=${event.action} /></td>
-                <td class="mono">${event.ruleId}</td>
                 <td>
-                  <button
-                    type="button"
-                    class="link-button mono"
-                    onClick=${(click) => {
-                      click.stopPropagation()
-                      actions.addFilter('ip', event.ip)
-                    }}
+                  <${FilterValue}
+                    label=${`Filter Aktion ${event.action}`}
+                    onFilter=${() => actions.addFilter('action', event.action)}
                   >
-                    ${event.ip}
-                  </button>
+                    <${ActionBadge} action=${event.action} />
+                  <//>
                 </td>
-                <td class="mono">${event.host}</td>
-                <td class="mono events-uri">${event.uri}</td>
-                <td>${event.message}</td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.ruleId}<//></td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('ip', event.ip)}>${event.ip}<//></td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('host', event.host)}>${event.host}<//></td>
+                <td class="events-uri">
+                  <${FilterValue} mono onFilter=${() => actions.addFilter('uri', uriPath(event.uri))}>${event.uri}<//>
+                </td>
+                <td>
+                  <${FilterValue} onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.message}<//>
+                  ${event.action === 'Blocked' && html`<${Triggers} event=${event} actions=${actions} />`}
+                </td>
               </tr>
             `,
           )}
         </tbody>
       </table>
+      <${Pager} pager=${pager} label="Seiten Events" />
     </section>
   `
 }

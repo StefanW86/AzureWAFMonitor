@@ -1,0 +1,84 @@
+{
+  "spec": "docs/specs/0002-dashboard-filter-paging-blockgrund.md",
+  "mode": "small",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Modell: Zeitscheiben, Hosts und URIs je Kandidat",
+      "dependsOn": [],
+      "requirements": [
+        "REQ-01"
+      ],
+      "status": "done",
+      "commit": "b087d31",
+      "notes": ""
+    },
+    {
+      "id": "T02",
+      "title": "Filterlogik und Klick-Filter",
+      "dependsOn": [
+        "T01"
+      ],
+      "requirements": [
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-05"
+      ],
+      "status": "done",
+      "commit": "1a17d5d",
+      "notes": ""
+    },
+    {
+      "id": "T03",
+      "title": "Zeitraum per Von/Bis",
+      "dependsOn": [
+        "T02"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-07",
+        "REQ-08"
+      ],
+      "status": "done",
+      "commit": "0e4136d",
+      "notes": "Datumsformat der datetime-local-Felder folgt der Browsersprache."
+    },
+    {
+      "id": "T04",
+      "title": "Seiten und FP-Suche",
+      "dependsOn": [
+        "T02"
+      ],
+      "requirements": [
+        "REQ-09",
+        "REQ-10",
+        "REQ-11"
+      ],
+      "status": "done",
+      "commit": "8614d4b",
+      "notes": ""
+    },
+    {
+      "id": "T05",
+      "title": "Blockgrund",
+      "dependsOn": [
+        "T02",
+        "T04"
+      ],
+      "requirements": [
+        "REQ-12",
+        "REQ-13",
+        "REQ-14",
+        "REQ-15"
+      ],
+      "status": "done",
+      "commit": "4bc688a",
+      "notes": ""
+    }
+  ],
+  "closing": {
+    "status": "done",
+    "notes": "T01–T05 umgesetzt. Diät: Buckets als Epoch-Minuten, gemeinsame Datums-Helfer, einfacherer Blockgrund. Befunde je Stufe (bestätigt/behoben/verworfen): code-review 2/2/0, Security-Review 0/0/0, UI-Walk 3/1/0 (2 Low offen: Fehlermeldung verschiebt Filterleiste; URI bricht auf narrow mitten im Wort), Abschlussprüfung grün (Pester pwsh 151, 5.1 150, node 58, E2E 132 auf desktop/narrow/wide)."
+  }
+}

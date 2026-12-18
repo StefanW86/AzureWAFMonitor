@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { aggregate, matchCandidate, matchEvent } from '#app/filter.js'
+import { aggregate, matchCandidate, matchEvent, roundTime } from '#app/filter.js'
 
 // Facts: Blocked/942100/ipA n=2, Matched/942100/ipB n=5, Matched/920230/ipA n=1.
 const model = {
+  meta: { stepMinutes: 10 },
   dims: {
     action: ['Blocked', 'Matched', 'Detected'],
     rule: ['942100', '920230'],
@@ -49,6 +50,7 @@ test('top list is sorted descending and colored by the largest action', () => {
 test('top list keeps only ten entries', () => {
   const values = Array.from({ length: 12 }, (_, i) => `r${i}`)
   const many = {
+    meta: model.meta,
     dims: { ...model.dims, rule: values },
     facts: {
       ...model.facts,
@@ -71,7 +73,7 @@ test('top list keeps only ten entries', () => {
 test('time range [from, to) counts only buckets inside', () => {
   const events = (time) => aggregate(model, { filters: {}, time }).kpis.events
   assert.equal(events({ from: 100, to: 130 }), 7)
-  assert.equal(events({ from: 101, to: 131 }), 1)
+  assert.equal(events({ from: 110, to: 140 }), 1)
 })
 
 test('series ignores the time range so the chart keeps its full axis', () => {
@@ -95,12 +97,63 @@ test('matchEvent applies the time range by event minute', () => {
   assert.equal(matchEvent(event, {}, { from: 101, to: 102 }), false)
 })
 
-test('matchCandidate matches IPs via ipList and ignores other dimensions', () => {
-  const candidate = { ruleId: '942100', gateway: 'g', policy: 'p', ipList: ['1.2.3.4'] }
-  assert.equal(matchCandidate(candidate, { ip: ['1.2.3.4'] }), true)
-  assert.equal(matchCandidate(candidate, { ip: ['9.9.9.9'] }), false)
-  assert.equal(matchCandidate(candidate, { host: ['other'] }), true)
-  assert.equal(matchCandidate(candidate, { rule: ['920230'] }), false)
+test('roundTime widens a range to the step grid', () => {
+  assert.deepEqual(roundTime({ from: 487, to: 683 }, 5), { from: 485, to: 685 })
+  assert.deepEqual(roundTime({ from: 480, to: 690 }, 60), { from: 480, to: 720 })
+  assert.equal(roundTime(null, 5), null)
+})
+
+test('aggregate counts a bucket whose start lies in the rounded range', () => {
+  // Step 10: 101–129 rounds to 100–130, so the bucket at 100 counts and the one at 130 does not.
+  const { kpis } = aggregate(model, { filters: {}, time: { from: 101, to: 129 } })
+  assert.equal(kpis.events, 7)
+})
+
+const candidate = {
+  ruleId: '942100',
+  gateway: 'g',
+  policy: 'p',
+  requests: 10,
+  blockedRequests: 3,
+  ipList: ['1.2.3.4'],
+  hostList: ['shop.example'],
+  uriList: ['/cart', '/search'],
+  buckets: [120, 150],
+}
+const match = (filters, time = null, c = candidate) => matchCandidate(c, filters, time, 10)
+
+test('matchCandidate matches IPs, hosts and uris via their lists', () => {
+  assert.equal(match({ ip: ['1.2.3.4'] }), true)
+  assert.equal(match({ ip: ['9.9.9.9'] }), false)
+  assert.equal(match({ host: ['shop.example'] }), true)
+  assert.equal(match({ host: ['other'] }), false)
+  assert.equal(match({ uri: ['/x', '/search'] }), true)
+  assert.equal(match({ uri: ['/x'] }), false)
+  assert.equal(match({ rule: ['920230'] }), false)
+  assert.equal(match({ rule: ['942100'], host: ['other'] }), false)
+})
+
+test('matchCandidate maps the action to blocked and unblocked requests', () => {
+  assert.equal(match({ action: ['Blocked'] }), true)
+  assert.equal(match({ action: ['Matched'] }), true)
+  assert.equal(match({ action: ['Detected'] }), true)
+  assert.equal(match({ action: ['Allowed'] }), false)
+  const allBlocked = { ...candidate, blockedRequests: 10 }
+  assert.equal(match({ action: ['Matched'] }, null, allBlocked), false)
+  assert.equal(match({ action: ['Matched', 'Blocked'] }, null, allBlocked), true)
+  const noneBlocked = { ...candidate, blockedRequests: 0 }
+  assert.equal(match({ action: ['Blocked'] }, null, noneBlocked), false)
+})
+
+test('matchCandidate keeps a candidate with a bucket in the rounded range', () => {
+  assert.equal(match({}, { from: 121, to: 129 }), true)
+  assert.equal(match({}, { from: 130, to: 150 }), false)
+  assert.equal(match({}, { from: 155, to: 170 }), true)
+})
+
+test('matchCandidate does not hide candidates of a file without the lists', () => {
+  const old = { ruleId: '942100', gateway: 'g', policy: 'p', ipList: ['1.2.3.4'] }
+  assert.equal(match({ host: ['h'], uri: ['/'] }, { from: 0, to: 10 }, old), true)
 })
 
 test('a top list ignores the filter of its own dimension but keeps the others and the time range', () => {
