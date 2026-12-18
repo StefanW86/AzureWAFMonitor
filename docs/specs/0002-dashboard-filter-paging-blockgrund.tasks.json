@@ -72,8 +72,8 @@
         "REQ-14",
         "REQ-15"
       ],
-      "status": "todo",
-      "commit": null,
+      "status": "done",
+      "commit": "4bc688a",
       "notes": ""
     }
   ],
