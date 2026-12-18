@@ -25,8 +25,8 @@
         "REQ-04",
         "REQ-05"
       ],
-      "status": "todo",
-      "commit": null,
+      "status": "done",
+      "commit": "1a17d5d",
       "notes": ""
     },
     {
