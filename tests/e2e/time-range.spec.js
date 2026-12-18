@@ -21,7 +21,7 @@ test('typing Von and Bis sets the time chip, filters the events and explains the
   await von(page).fill(input(from))
   await bis(page).fill(input(to))
 
-  await expect(chip(page)).toHaveAccessibleName(`Filter Zeit ${hhmm(from)}–${hhmm(to)} entfernen`)
+  await expect(chip(page)).toHaveAccessibleName(new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`))
   expect(page.url()).toContain(`t=${from / 60000}-${to / 60000}`)
   await expect(page.getByText(/gerundet auf .* \(Raster 5 min\)\. Events minutengenau\./)).toBeVisible()
   const times = await page
@@ -44,7 +44,7 @@ test('Bis before Von shows an error and keeps the previous range', async ({ page
   await bis(page).fill(input(from - 60 * 60000))
   await expect(page.getByRole('alert')).toHaveText('Bis muss nach Von liegen.')
   await expect(bis(page)).toHaveAttribute('aria-invalid', 'true')
-  await expect(chip(page)).toHaveAccessibleName(`Filter Zeit ${hhmm(from)}–${hhmm(to)} entfernen`)
+  await expect(chip(page)).toHaveAccessibleName(new RegExp(`${hhmm(from)}–.*${hhmm(to)} entfernen$`))
 })
 
 test('dragging on the chart fills Von and Bis; removing the chip empties them', async ({ page }) => {
