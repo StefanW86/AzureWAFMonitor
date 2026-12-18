@@ -22,6 +22,15 @@ Describe 'New-WafSampleData' {
         $data.Facts.Bucket | Where-Object { (($_.ToUniversalTime() - $epoch).TotalMinutes % $data.Step) -ne 0 } | Should -BeNullOrEmpty
     }
 
+    It 'gives every candidate buckets inside the range, hosts and uris' {
+        foreach ($candidate in $data.Candidates) {
+            @($candidate.Buckets).Count | Should -BeGreaterThan 0
+            $candidate.Buckets | Where-Object { $_ -lt $from.AddMinutes(-$data.Step) -or $_ -ge $to } | Should -BeNullOrEmpty
+            @($candidate.HostList).Count | Should -BeGreaterThan 0
+            @($candidate.UriList).Count | Should -BeGreaterThan 0
+        }
+    }
+
     It 'contains the excludable sessionId candidate' {
         $candidate = $data.Candidates | Where-Object { $_.MatchVar -eq 'REQUEST_COOKIES' -and $_.SelectorKey -eq 'sessionId' -and $_.RuleId -eq '942100' }
         $candidate | Should -HaveCount 1

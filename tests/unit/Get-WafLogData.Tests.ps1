@@ -36,9 +36,21 @@ Describe 'Get-WafLogData' {
         , $candidate.SampleUris | Should -BeOfType [string[]]
         @($candidate.SampleUris).Count | Should -Be 1
         @($candidate.IpList).Count | Should -Be 4
+        $candidate.HostList | Should -Be @('shop.contoso.example')
+        $candidate.UriList | Should -Be @('/checkout', '/cart')
+        $candidate.Buckets | Should -Be @((& $utc '2026-12-10T10:05:00Z'), (& $utc '2026-12-10T10:10:00Z'))
+        $candidate.Buckets[0].Kind | Should -Be 'Utc'
         @($data.IpRules)[0].Rules | Should -Be 40
         @($data.Facts).Count | Should -Be 2
         $data.TotalEvents | Should -Be 12
+        $data.Step | Should -Be 5
+    }
+
+    It 'bins the candidate buckets with the step of the facts' {
+        $data = Get-WafLogData @twoHours
+        Should -Invoke Invoke-AzOperationalInsightsQuery -ParameterFilter {
+            $Query -match 'BlockedRequests=' -and $Query -match 'Buckets=make_set\(bin\(TimeGenerated, 5m\)'
+        } -Times 1 -Exactly
         $data.Step | Should -Be 5
     }
 
