@@ -40,9 +40,9 @@
         "REQ-07",
         "REQ-08"
       ],
-      "status": "todo",
-      "commit": null,
-      "notes": ""
+      "status": "done",
+      "commit": "0e4136d",
+      "notes": "Datumsformat der datetime-local-Felder folgt der Browsersprache."
     },
     {
       "id": "T04",
