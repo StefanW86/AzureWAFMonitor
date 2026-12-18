@@ -41,7 +41,7 @@ $zipPath = Join-Path (Resolve-Path -Path $OutputDirectory).Path "AzureWAFMonitor
 $files = @(
     Get-Item -Path (Join-Path $root 'Export-WafDashboard.ps1'), (Join-Path $root 'README.md')
     Get-ChildItem -Path (Join-Path $root 'src') -Recurse -File
-) | Where-Object { $_.Name -notlike '.*' }
+) | Where-Object { $_.FullName.Substring($root.Length) -notmatch '[\\/]\.' }
 
 if ($PSCmdlet.ShouldProcess($zipPath, 'Create release zip')) {
     Remove-Item -Path $zipPath -ErrorAction SilentlyContinue

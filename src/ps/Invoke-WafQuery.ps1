@@ -10,6 +10,8 @@
         Log Analytics workspace ID.
     .PARAMETER Query
         Complete KQL text.
+    .PARAMETER Top
+        Row limit the query asks for; reaching exactly 500000 rows then does not count as truncated.
     .EXAMPLE
         Invoke-WafQuery -WorkspaceId $id -Query 'AzureDiagnostics | take 1'
     .NOTES
@@ -22,7 +24,8 @@
     [OutputType([pscustomobject])]
     param(
         [Parameter(Mandatory)][string]$WorkspaceId,
-        [Parameter(Mandatory)][string]$Query
+        [Parameter(Mandatory)][string]$Query,
+        [int]$Top
     )
 
     $ErrorActionPreference = 'Stop'
@@ -47,6 +50,6 @@
     $rows = @([System.Linq.Enumerable]::ToArray($response.Results))
     [pscustomobject]@{
         Rows      = $rows
-        Truncated = ($null -ne $response.Error -and -not (Test-WafQueryErrorIgnorable -QueryError $response.Error)) -or $rows.Count -eq 500000
+        Truncated = ($null -ne $response.Error -and -not (Test-WafQueryErrorIgnorable -QueryError $response.Error)) -or ($rows.Count -eq 500000 -and $Top -ne 500000)
     }
 }

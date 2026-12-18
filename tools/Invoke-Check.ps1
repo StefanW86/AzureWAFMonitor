@@ -44,6 +44,8 @@ function Invoke-Step {
 }
 
 try {
+    # pwsh -File passes -Files a,b as the single string "a,b".
+    $Files = @($Files | ForEach-Object { $_ -split ',' })
     if (-not $Files) {
         $Files = @(git ls-files --cached --others --exclude-standard)
     }

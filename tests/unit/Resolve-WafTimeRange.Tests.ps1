@@ -57,7 +57,7 @@ Describe 'Resolve-WafTimeRange' {
     }
 
     It 'rejects -Last <Last>' -TestCases @(
-        @{ Last = '5x' }, @{ Last = '0h' }, @{ Last = '91d' }, @{ Last = '2161h' }, @{ Last = '7' }
+        @{ Last = '5x' }, @{ Last = '0h' }, @{ Last = '91d' }, @{ Last = '2161h' }, @{ Last = '7' }, @{ Last = '99999999999d' }
     ) {
         { Resolve-WafTimeRange -Last $Last } | Should -Throw '*Ungültiger Wert für -Last*'
     }

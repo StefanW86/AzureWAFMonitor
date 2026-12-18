@@ -6,7 +6,8 @@
         Each node is a hashtable: @{ Comment = ... }, @{ Name = ...; Value = ... } for an
         attribute (string, int, bool or string array) or @{ Name = ...; Labels = @(...); Body = @(...) }
         for a block. Indents by two spaces and aligns the = of consecutive attributes.
-        Strings are escaped, including ${ and %{ template sequences.
+        Strings are escaped, including ${ and %{ template sequences and control characters;
+        control characters in comments become spaces.
     .PARAMETER Body
         The nodes of the body.
     .EXAMPLE
@@ -24,7 +25,9 @@
     $ErrorActionPreference = 'Stop'
     $quote = {
         param([string]$Text)
-        '"' + $Text.Replace('\', '\\').Replace('"', '\"').Replace('${', '$${').Replace('%{', '%%{') + '"'
+        $escaped = $Text.Replace('\', '\\').Replace('"', '\"').Replace('${', '$${').Replace('%{', '%%{').
+        Replace("`n", '\n').Replace("`r", '\r').Replace("`t", '\t')
+        '"' + [regex]::Replace($escaped, '\p{Cc}', { param($m) '\u{0:x4}' -f [int][char]$m.Value }) + '"'
     }
     $render = {
         param($Value)
@@ -50,7 +53,7 @@
         }
         & $flush
         if ($node.ContainsKey('Comment')) {
-            $lines.Add("# $($node.Comment)")
+            $lines.Add('# ' + ($node.Comment -replace '\p{Cc}', ' '))
             continue
         }
         $labels = -join @($node.Labels | ForEach-Object { (& $quote $_) + ' ' })

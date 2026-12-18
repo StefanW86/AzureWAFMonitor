@@ -125,3 +125,40 @@ Describe 'ConvertTo-WafDashboardModel with sample data' {
         @($candidate.sampleValues) | ForEach-Object { $_ | Should -BeExactly ('eyJ1aWQiOjQ3MTEsInJvbGUiOiJjdXN0b21lciJ9' + [char]0x2026) }
     }
 }
+
+Describe 'ConvertTo-WafDashboardModel with the same rule on two gateways' {
+    It 'links each event to the candidate of its own gateway' {
+        $candidate = {
+            param($Gateway, $Events)
+            [pscustomobject]@{
+                Policy = 'waf-pol-a'; Gateway = $Gateway; RuleSetType = 'OWASP'; RuleSetVersion = '3.2'; RuleId = '942100'
+                RuleGroup = ''; MatchVar = 'ARGS'; SelectorKey = 'q'; Events = $Events; Requests = $Events
+                BlockedRequests = 0; Ips = 3; Uris = 2; Hosts = 1; ActiveHours = 4; Selectors = 1
+                SampleValues = [string[]]@('x'); SampleUris = [string[]]@('/s'); IpList = [string[]]@('10.0.0.1')
+            }
+        }
+        $event = {
+            param($Gateway)
+            [pscustomobject]@{
+                TimeGenerated = [datetime]'2026-12-16T09:16:07Z'; Action = 'Matched'; RuleId = '942100'; RuleGroup = ''
+                ClientIp = '10.0.0.1'; Host = 'h'; Uri = '/s'; Gateway = $Gateway; Policy = 'waf-pol-a'; TransactionId = "tx-$Gateway"
+                MatchVar = 'ARGS'; Selector = 'q'; MatchValue = 'x'; Message = 'm'; AnomalyScore = $null
+                RuleSetType = 'OWASP'; RuleSetVersion = '3.2'
+            }
+        }
+        $data = @{
+            Facts = @(); IpRules = @(); TotalEvents = 2; Step = 15
+            Candidates = @((& $candidate 'agw-a' 5), (& $candidate 'agw-b' 9))
+            Events = @((& $event 'agw-a'), (& $event 'agw-b'))
+        }
+        $from = [datetime]::new(2026, 12, 16, 0, 0, 0, [DateTimeKind]::Utc)
+        $result = ConvertTo-WafDashboardModel -Data $data -From $from -To $from.AddDays(1) -WorkspaceId 'ws-1'
+
+        $candidates = @($result.candidates)
+        $candidates | Should -HaveCount 2
+        foreach ($event in @($result.events)) {
+            $expected = @($candidates | Where-Object { $_.gateway -eq $event.gateway }).id
+            $event.candidateId | Should -Be $expected
+        }
+    }
+}

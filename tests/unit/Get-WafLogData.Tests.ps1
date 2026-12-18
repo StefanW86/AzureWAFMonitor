@@ -137,6 +137,27 @@ Describe 'Get-WafLogData' {
             Should -Throw 'Zu viele Daten in *; bitte Zeitraum oder -GatewayName eingrenzen'
     }
 
+    It 'does not halve a slice shorter than 10 minutes' {
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isFacts { New-WafQueryResponse -Rows ([object[]]::new(500000)) }
+
+        { Get-WafLogData -WorkspaceId $workspace -From (& $utc '2026-12-10T10:00:00Z') -To (& $utc '2026-12-10T10:09:00Z') } |
+            Should -Throw 'Zu viele Daten in *'
+        Should -Invoke Invoke-AzOperationalInsightsQuery -Times 1 -Exactly -ParameterFilter $isFacts
+    }
+
+    # 500000 events exhaust the memory of Windows PowerShell 5.1 (pipeline copies); the logic is the same there.
+    It 'does not treat exactly the requested number of events as truncated' -Skip:($PSVersionTable.PSVersion.Major -lt 7) {
+        $eventRow = [pscustomobject]@{ TransactionId = 'tx'; AnomalyScore = '' }
+        $script:full = [object[]]::new(500000)
+        for ($i = 0; $i -lt $script:full.Length; $i++) { $script:full[$i] = $eventRow }
+        Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isEvents { New-WafQueryResponse -Rows $script:full }
+
+        $data = Get-WafLogData @twoHours -MaxEvents 500000
+
+        @($data.Events).Count | Should -Be 500000
+        Should -Invoke Invoke-AzOperationalInsightsQuery -Times 1 -Exactly -ParameterFilter $isEvents
+    }
+
     It 'takes the newest events first and stops at MaxEvents' {
         $script:eventCalls = 0
         Mock Invoke-AzOperationalInsightsQuery -ParameterFilter $isEvents {
