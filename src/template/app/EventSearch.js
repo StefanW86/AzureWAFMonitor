@@ -1,5 +1,7 @@
 import { useState } from 'preact/hooks'
 import { ActionBadge } from '#app/ActionBadge.js'
+import { FilterValue } from '#app/FilterValue.js'
+import { uriPath } from '#app/filter.js'
 import { formatNumber, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
 import { MAX_ROWS, searchEvents } from '#app/search.js'
@@ -46,23 +48,21 @@ export function EventSearch({ model, state, actions }) {
                 onKeyDown=${(key) => key.target === key.currentTarget && key.key === 'Enter' && actions.openRequest(event.tx)}
               >
                 <td class="mono">${formatTime(event.t, state.tz)}</td>
-                <td><${ActionBadge} action=${event.action} /></td>
-                <td class="mono">${event.ruleId}</td>
                 <td>
-                  <button
-                    type="button"
-                    class="link-button mono"
-                    onClick=${(click) => {
-                      click.stopPropagation()
-                      actions.addFilter('ip', event.ip)
-                    }}
+                  <${FilterValue}
+                    label=${`Filter Aktion ${event.action}`}
+                    onFilter=${() => actions.addFilter('action', event.action)}
                   >
-                    ${event.ip}
-                  </button>
+                    <${ActionBadge} action=${event.action} />
+                  <//>
                 </td>
-                <td class="mono">${event.host}</td>
-                <td class="mono events-uri">${event.uri}</td>
-                <td>${event.message}</td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.ruleId}<//></td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('ip', event.ip)}>${event.ip}<//></td>
+                <td><${FilterValue} mono onFilter=${() => actions.addFilter('host', event.host)}>${event.host}<//></td>
+                <td class="events-uri">
+                  <${FilterValue} mono onFilter=${() => actions.addFilter('uri', uriPath(event.uri))}>${event.uri}<//>
+                </td>
+                <td><${FilterValue} onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.message}<//></td>
               </tr>
             `,
           )}

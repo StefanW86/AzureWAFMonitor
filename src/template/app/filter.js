@@ -5,14 +5,26 @@ function topAction(actions) {
   return Object.entries(actions).reduce((best, entry) => (entry[1] > best[1] ? entry : best))[0]
 }
 
+/** Widens a time range {from, to} in epoch minutes to whole buckets of the step; null stays null. */
+export function roundTime(time, step) {
+  return (
+    time && {
+      from: Math.floor(time.from / step) * step,
+      to: Math.ceil(time.to / step) * step,
+    }
+  )
+}
+
 /**
  * Aggregates the facts for the filter {filters: {dim: [value]}, time: {from, to} | null}.
- * Values of one dimension combine with OR, dimensions with AND; time is [from, to) in epoch minutes.
+ * Values of one dimension combine with OR, dimensions with AND; time is [from, to) in epoch minutes,
+ * rounded to the buckets of the facts.
  * The series ignores the time range, so a selection on the chart does not shrink the chart itself.
  * A top list ignores the filter of its own dimension, so further values can be added to it.
  */
-export function aggregate(model, { filters = {}, time = null } = {}) {
+export function aggregate(model, { filters = {}, time: exact = null } = {}) {
   const { dims, facts } = model
+  const time = roundTime(exact, model.meta.stepMinutes)
   const allowed = Object.entries(filters).map(([dim, values]) => [
     dim,
     new Set(values.map((value) => dims[dim].indexOf(value))),
@@ -78,7 +90,7 @@ export function aggregate(model, { filters = {}, time = null } = {}) {
   }
 }
 
-function uriPath(uri) {
+export function uriPath(uri) {
   const path = uri.split('?')[0].replace(/^[a-z][a-z0-9+.-]*:\/\/[^/]*/i, '')
   return path || '/'
 }
@@ -101,16 +113,41 @@ export function matchEvent(event, filters, time) {
   return Object.entries(filters).every(([dim, values]) => values.includes(eventFields[dim](event)))
 }
 
+// Blocked counts blocked requests; Matched and Detected count the others.
+const candidateActions = (candidate) => [
+  ...(candidate.blockedRequests > 0 ? ['Blocked'] : []),
+  ...(candidate.requests > candidate.blockedRequests ? ['Matched', 'Detected'] : []),
+]
+
+// A list missing in a file from an older script version does not hide the candidate.
 const candidateFields = {
+  action: candidateActions,
   rule: (candidate) => [candidate.ruleId],
   gateway: (candidate) => [candidate.gateway],
   policy: (candidate) => [candidate.policy],
   ip: (candidate) => candidate.ipList,
+  host: (candidate) => candidate.hostList,
+  uri: (candidate) => candidate.uriList,
 }
 
-export function matchCandidate(candidate, filters) {
-  return Object.entries(filters).every(
-    ([dim, values]) =>
-      !(dim in candidateFields) || candidateFields[dim](candidate).some((v) => values.includes(v)),
+function inTime(candidate, time, meta) {
+  if (!time || !candidate.buckets) return true
+  const step = meta.stepMinutes
+  const origin = Math.floor(Date.parse(meta.from) / 60000 / step) * step
+  const { from, to } = roundTime(time, step)
+  return candidate.buckets.some((index) => {
+    const start = origin + index * step
+    return start >= from && start < to
+  })
+}
+
+/** Filters like the dashboard; `time` needs `meta` with `from` and `stepMinutes`. */
+export function matchCandidate(candidate, filters, time = null, meta = null) {
+  return (
+    inTime(candidate, time, meta) &&
+    Object.entries(filters).every(([dim, values]) => {
+      const field = candidateFields[dim]?.(candidate)
+      return !field || field.some((v) => values.includes(v))
+    })
   )
 }

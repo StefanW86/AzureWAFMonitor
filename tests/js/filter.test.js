@@ -50,6 +50,7 @@ test('top list is sorted descending and colored by the largest action', () => {
 test('top list keeps only ten entries', () => {
   const values = Array.from({ length: 12 }, (_, i) => `r${i}`)
   const many = {
+    meta: model.meta,
     dims: { ...model.dims, rule: values },
     facts: {
       ...model.facts,
@@ -72,7 +73,7 @@ test('top list keeps only ten entries', () => {
 test('time range [from, to) counts only buckets inside', () => {
   const events = (time) => aggregate(model, { filters: {}, time }).kpis.events
   assert.equal(events({ from: 100, to: 130 }), 7)
-  assert.equal(events({ from: 101, to: 131 }), 1)
+  assert.equal(events({ from: 110, to: 140 }), 1)
 })
 
 test('series ignores the time range so the chart keeps its full axis', () => {

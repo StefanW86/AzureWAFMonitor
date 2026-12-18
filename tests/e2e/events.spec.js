@@ -101,7 +101,9 @@ test('host and uri in the request detail set their filter and close the dialog',
   page,
 }) => {
   await openBlockedRequest(page)
-  const host = await dialog(page).getByRole('button', { name: /\.example$/ }).innerText()
+  const host = await dialog(page)
+    .getByRole('button', { name: /\.example$/ })
+    .innerText()
   await dialog(page).getByRole('button', { name: host }).click()
   await expect(dialog(page)).toBeHidden()
   await expect(page.getByRole('button', { name: `Filter Host ${host} entfernen` })).toBeVisible()

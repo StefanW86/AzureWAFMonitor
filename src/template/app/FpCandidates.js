@@ -38,7 +38,7 @@ export function FpCandidates({ model, state, actions }) {
     Object.hasOwn(selection, candidate.id) && update({ ...selection, [candidate.id]: alternative })
 
   const rows = candidates
-    .filter((c) => matchCandidate(c, state.filters))
+    .filter((c) => matchCandidate(c, state.filters, state.time, meta))
     .sort((a, b) => b.score - a.score)
   const open = candidates.find((c) => c.id === state.cand)
   const count = Object.keys(selection).length

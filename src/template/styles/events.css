@@ -87,3 +87,20 @@
   background: #1d2a52;
   color: #c3d4ff;
 }
+
+.filter-value {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline dotted #5a6a99;
+  text-underline-offset: 3px;
+}
+
+.filter-value:hover {
+  color: #c3d4ff;
+  text-decoration-color: #93b4ff;
+}

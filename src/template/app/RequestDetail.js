@@ -1,5 +1,6 @@
 import { ActionBadge } from '#app/ActionBadge.js'
 import { Dialog } from '#app/Dialog.js'
+import { uriPath } from '#app/filter.js'
 import { formatScore, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
 
@@ -23,6 +24,10 @@ export function RequestDetail({ model, state, actions }) {
   if (!state.tx || events.length === 0) return null
   const [first] = events
   const score = scoreLabel(events)
+  const filterAndClose = (dim, value) => {
+    actions.addFilter(dim, value)
+    actions.closeDialog()
+  }
   const scores = new Map(model.candidates.map((candidate) => [candidate.id, candidate.score]))
 
   return html`
@@ -37,21 +42,22 @@ export function RequestDetail({ model, state, actions }) {
       <dl class="rd-facts">
         <dt>Client-IP</dt>
         <dd>
-          <button
-            type="button"
-            class="link-button mono"
-            onClick=${() => {
-              actions.addFilter('ip', first.ip)
-              actions.closeDialog()
-            }}
-          >
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('ip', first.ip)}>
             ${first.ip}
           </button>
         </dd>
         <dt>Host</dt>
-        <dd class="mono">${first.host}</dd>
+        <dd>
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('host', first.host)}>
+            ${first.host}
+          </button>
+        </dd>
         <dt>URI</dt>
-        <dd class="mono">${first.uri}</dd>
+        <dd>
+          <button type="button" class="link-button mono" onClick=${() => filterAndClose('uri', uriPath(first.uri))}>
+            ${first.uri}
+          </button>
+        </dd>
       </dl>
       <p class="rd-hint">
         Schwelle der Blocking-Evaluation ist typischerweise 5. Ein höherer Score bedeutet, dass mehrere
