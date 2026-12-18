@@ -2,11 +2,83 @@
   "spec": "docs/specs/0002-dashboard-filter-paging-blockgrund.md",
   "mode": "small",
   "tasks": [
-    { "id": "T01", "title": "Modell: Zeitscheiben, Hosts und URIs je Kandidat", "dependsOn": [], "requirements": ["REQ-01"], "status": "todo", "commit": null, "notes": "" },
-    { "id": "T02", "title": "Filterlogik und Klick-Filter", "dependsOn": ["T01"], "requirements": ["REQ-02", "REQ-03", "REQ-04", "REQ-05"], "status": "todo", "commit": null, "notes": "" },
-    { "id": "T03", "title": "Zeitraum per Von/Bis", "dependsOn": ["T02"], "requirements": ["REQ-06", "REQ-07", "REQ-08"], "status": "todo", "commit": null, "notes": "" },
-    { "id": "T04", "title": "Seiten und FP-Suche", "dependsOn": ["T02"], "requirements": ["REQ-09", "REQ-10", "REQ-11"], "status": "todo", "commit": null, "notes": "" },
-    { "id": "T05", "title": "Blockgrund", "dependsOn": ["T02", "T04"], "requirements": ["REQ-12", "REQ-13", "REQ-14", "REQ-15"], "status": "todo", "commit": null, "notes": "" }
+    {
+      "id": "T01",
+      "title": "Modell: Zeitscheiben, Hosts und URIs je Kandidat",
+      "dependsOn": [],
+      "requirements": [
+        "REQ-01"
+      ],
+      "status": "done",
+      "commit": "b087d31",
+      "notes": ""
+    },
+    {
+      "id": "T02",
+      "title": "Filterlogik und Klick-Filter",
+      "dependsOn": [
+        "T01"
+      ],
+      "requirements": [
+        "REQ-02",
+        "REQ-03",
+        "REQ-04",
+        "REQ-05"
+      ],
+      "status": "todo",
+      "commit": null,
+      "notes": ""
+    },
+    {
+      "id": "T03",
+      "title": "Zeitraum per Von/Bis",
+      "dependsOn": [
+        "T02"
+      ],
+      "requirements": [
+        "REQ-06",
+        "REQ-07",
+        "REQ-08"
+      ],
+      "status": "todo",
+      "commit": null,
+      "notes": ""
+    },
+    {
+      "id": "T04",
+      "title": "Seiten und FP-Suche",
+      "dependsOn": [
+        "T02"
+      ],
+      "requirements": [
+        "REQ-09",
+        "REQ-10",
+        "REQ-11"
+      ],
+      "status": "todo",
+      "commit": null,
+      "notes": ""
+    },
+    {
+      "id": "T05",
+      "title": "Blockgrund",
+      "dependsOn": [
+        "T02",
+        "T04"
+      ],
+      "requirements": [
+        "REQ-12",
+        "REQ-13",
+        "REQ-14",
+        "REQ-15"
+      ],
+      "status": "todo",
+      "commit": null,
+      "notes": ""
+    }
   ],
-  "closing": { "status": "todo", "notes": "" }
+  "closing": {
+    "status": "todo",
+    "notes": ""
+  }
 }
