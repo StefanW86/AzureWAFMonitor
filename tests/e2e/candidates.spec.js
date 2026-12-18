@@ -196,3 +196,10 @@ test('the candidate search narrows the table and pages through the hits', async 
   await expect(table(page).getByText('Keine FP-Kandidaten für diese Filter')).toBeVisible()
   await expect(pager).toBeHidden()
 })
+
+test('the dialog of a candidate with blocked requests names their number', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  await dataRows(page).filter({ hasText: 'sessionId' }).getByRole('cell').nth(3).click()
+  await expect(dialog(page).getByText(/^Beteiligt an [\d.]+ blockierten Requests$/)).toBeVisible()
+  await expect(dialog(page)).not.toContainText('davon')
+})

@@ -144,3 +144,30 @@ test('the event list pages by 20, keeps the chosen size and returns to page 1 on
     .click()
   await expect(pager).toContainText('Zeige 1–')
 })
+
+test('a blocked request explains why and marks its triggers', async ({ page }) => {
+  await openBlockedRequest(page)
+  const box = dialog(page).getByRole('region', { name: 'Warum blockiert?' })
+  await expect(box).toContainText(
+    /Regel \d+ \(Auswertung\) hat geblockt: Anomaly Score \d+ ≥ Schwelle/,
+  )
+  await expect(box).toContainText('Ausgelöst durch:')
+  const triggerRows = dialog(page).getByRole('row').filter({ hasText: 'Auslöser' })
+  expect(await triggerRows.count()).toBeGreaterThan(0)
+  const firstRule = await triggerRows.first().getByRole('cell').nth(1).innerText()
+  await expect(box).toContainText(firstRule)
+})
+
+test('a blocked event names its triggers; a trigger sets the rule filter', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const row = search(page)
+    .getByRole('row')
+    .filter({ hasText: /Auslöser: \d+/ })
+    .first()
+  await expect(row).toContainText('Blocked')
+  const trigger = row.getByRole('button', { name: /^Filter Regel \d+$/ }).first()
+  const rule = (await trigger.getAttribute('aria-label')).replace('Filter Regel ', '')
+  await trigger.click()
+  await expect(page.getByRole('button', { name: `Filter Regel ${rule} entfernen` })).toBeVisible()
+  await expect(dialog(page)).toBeHidden()
+})
