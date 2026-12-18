@@ -138,7 +138,7 @@
     }
   ],
   "closing": {
-    "status": "todo",
-    "notes": ""
+    "status": "done",
+    "notes": "8/8 Aufgaben done. Befunde je Stufe (bestätigt/behoben/verworfen): Task-Reviewer 17/17/0 (Lows im Abschluss gebündelt behoben, außer T03 StartsWith ohne Selectors>1 = Entscheidung); code-review 5/5/0; Security-Review 0/0/2 (Konfidenz < 8, HCL-Steuerzeichen trotzdem über code-review behoben; Session-Cookie-Maskierung = Entscheidung); UI-Walk 7/7/0 plus fehlendes full-values-Szenario ergänzt; Abschlussprüfung 2/2/0 (datumsabhängiger E2E, $event). Abschluss: Invoke-Check -E2E all grün (Pester pwsh 142, 5.1 141, E2E 99/99 desktop/narrow/wide), frischer Clone ok, Demo und Release-ZIP ok. Ungeprüft: KQL gegen echten Workspace (kein WAF_TEST_WORKSPACE_ID)."
   }
 }
