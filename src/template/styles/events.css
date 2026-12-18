@@ -104,3 +104,9 @@
   color: #c3d4ff;
   text-decoration-color: #93b4ff;
 }
+
+.event-triggers {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}

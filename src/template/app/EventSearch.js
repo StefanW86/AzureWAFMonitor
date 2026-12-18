@@ -1,12 +1,32 @@
 import { useState } from 'preact/hooks'
 import { ActionBadge } from '#app/ActionBadge.js'
+import { blockReason } from '#app/blockReason.js'
 import { FilterValue } from '#app/FilterValue.js'
 import { uriPath } from '#app/filter.js'
 import { formatNumber, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
+import { eventsByTx } from '#app/model.js'
 import { Pager, usePager } from '#app/Pager.js'
 import { SearchForm } from '#app/SearchForm.js'
 import { searchEvents } from '#app/search.js'
+
+function Triggers({ event, actions }) {
+  const triggers = blockReason(eventsByTx.get(event.tx) ?? [])?.triggers ?? []
+  if (triggers.length === 0) return null
+  const ids = [...new Set(triggers.map((trigger) => trigger.ruleId))]
+  return html`
+    <div class="event-triggers">
+      Auslöser: ${ids.map(
+        (id, index) => html`
+          ${index > 0 && ', '}
+          <${FilterValue} key=${id} mono label=${`Filter Regel ${id}`} onFilter=${() => actions.addFilter('rule', id)}>
+            ${id}
+          <//>
+        `,
+      )}
+    </div>
+  `
+}
 
 export function EventSearch({ model, state, actions }) {
   const [query, setQuery] = useState('')
@@ -53,7 +73,10 @@ export function EventSearch({ model, state, actions }) {
                 <td class="events-uri">
                   <${FilterValue} mono onFilter=${() => actions.addFilter('uri', uriPath(event.uri))}>${event.uri}<//>
                 </td>
-                <td><${FilterValue} onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.message}<//></td>
+                <td>
+                  <${FilterValue} onFilter=${() => actions.addFilter('rule', event.ruleId)}>${event.message}<//>
+                  ${event.action === 'Blocked' && html`<${Triggers} event=${event} actions=${actions} />`}
+                </td>
               </tr>
             `,
           )}

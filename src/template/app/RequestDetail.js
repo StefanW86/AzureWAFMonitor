@@ -1,4 +1,6 @@
 import { ActionBadge } from '#app/ActionBadge.js'
+import { BlockReasonBox } from '#app/BlockReasonBox.js'
+import { blockReason } from '#app/blockReason.js'
 import { Dialog } from '#app/Dialog.js'
 import { uriPath } from '#app/filter.js'
 import { formatScore, formatTime } from '#app/format.js'
@@ -24,6 +26,8 @@ export function RequestDetail({ model, state, actions }) {
   if (!state.tx || events.length === 0) return null
   const [first] = events
   const score = scoreLabel(events)
+  const reason = blockReason(events)
+  const triggers = new Set(reason?.triggers)
   const filterAndClose = (dim, value) => {
     actions.addFilter(dim, value)
     actions.closeDialog()
@@ -59,10 +63,7 @@ export function RequestDetail({ model, state, actions }) {
           </button>
         </dd>
       </dl>
-      <p class="rd-hint">
-        Schwelle der Blocking-Evaluation ist typischerweise 5. Ein höherer Score bedeutet, dass mehrere
-        Regeln exkludiert werden müssen, damit der Request durchgeht.
-      </p>
+      ${reason && html`<${BlockReasonBox} reason=${reason} truncated=${model.meta.truncated} />`}
       <table class="events-table">
         <thead>
           <tr><th>Aktion</th><th>Regel</th><th>Gruppe</th><th>Gematchte Variable</th><th>Meldung</th><th>FP-Kandidat</th></tr>
@@ -70,8 +71,11 @@ export function RequestDetail({ model, state, actions }) {
         <tbody>
           ${events.map(
             (event, index) => html`
-              <tr key=${index}>
-                <td><${ActionBadge} action=${event.action} /></td>
+              <tr key=${index} class=${triggers.has(event) ? 'rd-trigger' : undefined}>
+                <td>
+                  <${ActionBadge} action=${event.action} />
+                  ${triggers.has(event) && html`<div class="rd-trigger-label">Auslöser</div>`}
+                </td>
                 <td class="mono">${event.ruleId}</td>
                 <td>${event.ruleGroup}</td>
                 <td class="mono">${matched(event)}</td>

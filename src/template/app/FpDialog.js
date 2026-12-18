@@ -1,6 +1,7 @@
 import { useState } from 'preact/hooks'
 import { CopyButton } from '#app/CopyButton.js'
 import { Dialog } from '#app/Dialog.js'
+import { formatNumber } from '#app/format.js'
 import { html } from '#app/html.js'
 import { ScoreBadge } from '#app/ScoreBadge.js'
 
@@ -71,7 +72,11 @@ export function FpDialog({ candidate, meta, selection, onToggle, onChoose, actio
           <${ScoreBadge} candidate=${candidate} /> ${verdicts[candidate.level]}
         </div>
         <div class="muted">
-          ${candidate.events} Events · ${candidate.requests} Requests, davon ${candidate.blockedRequests} blockiert
+          ${candidate.events} Events · ${candidate.requests} Requests
+          ${
+            candidate.blockedRequests > 0 &&
+            html`<span class="fp-blocked">Beteiligt an ${formatNumber(candidate.blockedRequests)} blockierten Requests</span>`
+          }
         </div>
       </div>
       <div class="fp-boxes">
