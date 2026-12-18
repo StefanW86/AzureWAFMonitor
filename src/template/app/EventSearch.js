@@ -4,34 +4,25 @@ import { FilterValue } from '#app/FilterValue.js'
 import { uriPath } from '#app/filter.js'
 import { formatNumber, formatTime } from '#app/format.js'
 import { html } from '#app/html.js'
-import { MAX_ROWS, searchEvents } from '#app/search.js'
+import { Pager, usePager } from '#app/Pager.js'
+import { SearchForm } from '#app/SearchForm.js'
+import { searchEvents } from '#app/search.js'
 
 export function EventSearch({ model, state, actions }) {
-  const [text, setText] = useState('')
   const [query, setQuery] = useState('')
-  const { rows, total } = searchEvents(model.events, state.filters, state.time, query)
-  const search = (event) => {
-    event.preventDefault()
-    setQuery(text)
-  }
+  const hits = searchEvents(model.events, state.filters, state.time, query)
+  const pager = usePager(hits, 'waf.pageSize.events', [state.filters, state.time, query])
 
   return html`
     <section class="panel events" aria-labelledby="events-title">
       <h2 id="events-title">Events durchsuchen</h2>
-      <form class="events-form" onSubmit=${search}>
-        <label class="visually-hidden" for="event-query">Suchbegriff</label>
-        <input
-          id="event-query"
-          type="search"
-          placeholder="IP, Host, URI, Regel, Meldung oder Selector"
-          value=${text}
-          onInput=${(event) => setText(event.target.value)}
-        />
-        <button type="submit" class="button">Suchen</button>
-      </form>
-      <p class="events-count">
-        ${formatNumber(total)} Events${total > MAX_ROWS ? ` · Zeige ${MAX_ROWS} von ${formatNumber(total)} – Suche eingrenzen` : ''}
-      </p>
+      <${SearchForm}
+        id="event-query"
+        label="Suchbegriff"
+        placeholder="IP, Host, URI, Regel, Meldung oder Selector"
+        onSearch=${setQuery}
+      />
+      <p class="events-count">${formatNumber(hits.length)} Events</p>
       <table class="events-table">
         <thead>
           <tr>
@@ -39,7 +30,7 @@ export function EventSearch({ model, state, actions }) {
           </tr>
         </thead>
         <tbody>
-          ${rows.map(
+          ${pager.rows.map(
             (event, index) => html`
               <tr
                 key=${index}
@@ -68,6 +59,7 @@ export function EventSearch({ model, state, actions }) {
           )}
         </tbody>
       </table>
+      <${Pager} pager=${pager} label="Seiten Events" />
     </section>
   `
 }

@@ -1,19 +1,30 @@
 import { matchEvent } from '#app/filter.js'
 
-export const MAX_ROWS = 200
+const EVENT_FIELDS = ['ip', 'host', 'uri', 'ruleId', 'message', 'selector']
+const CANDIDATE_FIELDS = ['ruleId', 'ruleGroup', 'matchVar', 'selectorKey', 'policy']
+const CANDIDATE_LISTS = ['sampleValues', 'sampleUris', 'hostList', 'ipList']
 
-const SEARCH_FIELDS = ['ip', 'host', 'uri', 'ruleId', 'message', 'selector']
+const needleOf = (query) => query.trim().toLowerCase()
+const contains = (value, needle) => (value ?? '').toLowerCase().includes(needle)
 
-/** Filters like the dashboard, then searches the text; returns the newest MAX_ROWS hits and the hit count. */
+/** Filters like the dashboard, then searches the text; returns all hits, newest first. */
 export function searchEvents(events, filters, time, query) {
-  const needle = query.trim().toLowerCase()
-  const hits = events
+  const needle = needleOf(query)
+  return events
     .filter((event) => matchEvent(event, filters, time))
-    .filter(
-      (event) =>
-        !needle ||
-        SEARCH_FIELDS.some((field) => (event[field] ?? '').toLowerCase().includes(needle)),
-    )
+    .filter((event) => !needle || EVENT_FIELDS.some((field) => contains(event[field], needle)))
     .sort((a, b) => Date.parse(b.t) - Date.parse(a.t))
-  return { rows: hits.slice(0, MAX_ROWS), total: hits.length }
+}
+
+/** Candidates whose fields or lists contain the text, ignoring case; order is kept. */
+export function searchCandidates(candidates, query) {
+  const needle = needleOf(query)
+  if (!needle) return candidates
+  return candidates.filter(
+    (candidate) =>
+      CANDIDATE_FIELDS.some((field) => contains(candidate[field], needle)) ||
+      CANDIDATE_LISTS.some((list) =>
+        (candidate[list] ?? []).some((value) => contains(value, needle)),
+      ),
+  )
 }

@@ -83,3 +83,56 @@
   background: #1d2a52;
   color: #c3d4ff;
 }
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.pager-size {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.pager-size select {
+  background: #111833;
+  color: var(--text);
+  border: 1px solid #1e2a4a;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font: inherit;
+}
+
+.pager-nav {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.pager-page {
+  padding: 0 8px;
+}
+
+.pager-button {
+  display: flex;
+  align-items: center;
+  background: #1c2541;
+  color: var(--text);
+  border: 1px solid #26314f;
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+}
+
+.pager-button:disabled {
+  background: transparent;
+  color: #5a6584;
+  cursor: default;
+}

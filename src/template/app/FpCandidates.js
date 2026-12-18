@@ -3,8 +3,11 @@ import { FpDialog } from '#app/FpDialog.js'
 import { matchCandidate } from '#app/filter.js'
 import { formatNumber } from '#app/format.js'
 import { html } from '#app/html.js'
+import { Pager, usePager } from '#app/Pager.js'
 import { ScoreBadge } from '#app/ScoreBadge.js'
+import { SearchForm } from '#app/SearchForm.js'
 import { SelectionDialog } from '#app/SelectionDialog.js'
+import { searchCandidates } from '#app/search.js'
 import { loadSelection, saveSelection, selectionKey } from '#app/selection.js'
 
 function solutionLabel({ level, solution }) {
@@ -37,9 +40,12 @@ export function FpCandidates({ model, state, actions }) {
   const choose = (candidate, alternative) =>
     Object.hasOwn(selection, candidate.id) && update({ ...selection, [candidate.id]: alternative })
 
-  const rows = candidates
-    .filter((c) => matchCandidate(c, state.filters, state.time, meta))
-    .sort((a, b) => b.score - a.score)
+  const [query, setQuery] = useState('')
+  const hits = searchCandidates(
+    candidates.filter((c) => matchCandidate(c, state.filters, state.time, meta)),
+    query,
+  ).sort((a, b) => b.score - a.score)
+  const pager = usePager(hits, 'waf.pageSize.candidates', [state.filters, state.time, query])
   const open = candidates.find((c) => c.id === state.cand)
   const count = Object.keys(selection).length
 
@@ -48,14 +54,22 @@ export function FpCandidates({ model, state, actions }) {
       <div class="panel-head">
         <div>
           <h2>FP-Kandidaten</h2>
-          <p class="muted">Kennzahlen beziehen sich auf den gesamten Zeitraum.</p>
+          <p class="muted">
+            ${state.time ? 'Nur Kandidaten mit Treffern im Zeitraum. ' : ''}Kennzahlen beziehen sich auf den gesamten Zeitraum.
+          </p>
         </div>
         <button type="button" class="button primary" disabled=${count === 0} onClick=${() => setBlockOpen(true)}>
           ${count} ausgewählt · Terraform-Block anzeigen
         </button>
       </div>
+      <${SearchForm}
+        id="candidate-query"
+        label="Kandidaten durchsuchen"
+        placeholder="Regel, Gruppe, Match-Variable, Selector, Policy, Beispielwert, URI, Host oder IP"
+        onSearch=${setQuery}
+      />
       ${
-        rows.length === 0
+        hits.length === 0
           ? html`<div class="no-match">Keine FP-Kandidaten für diese Filter</div>`
           : html`
             <table class="candidates" tabindex="-1" data-focus-fallback>
@@ -67,7 +81,7 @@ export function FpCandidates({ model, state, actions }) {
                 </tr>
               </thead>
               <tbody>
-                ${rows.map(
+                ${pager.rows.map(
                   (c) => html`
                     <tr
                       key=${c.id}
@@ -103,6 +117,7 @@ export function FpCandidates({ model, state, actions }) {
                 )}
               </tbody>
             </table>
+            <${Pager} pager=${pager} label="Seiten FP-Kandidaten" />
           `
       }
     </section>

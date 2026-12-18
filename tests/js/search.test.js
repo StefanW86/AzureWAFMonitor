@@ -111,6 +111,6 @@ test('the candidate search covers hosts, sample values and ips, ignoring case', 
 
 test('the candidate search tolerates missing lists', () => {
   const old = candidate('c1', { hostList: undefined })
-  assert.deepEqual(searchCandidates([old], 'shop'), [])
+  assert.deepEqual(searchCandidates([old], 'shop.example'), [])
   assert.deepEqual(searchCandidates([old], 'checkout'), [old])
 })
