@@ -5,6 +5,8 @@
     Installs Pester 5 and PSScriptAnalyzer for PowerShell 7 and, on Windows, for
     Windows PowerShell 5.1 (separate module path), then the Playwright Chromium browser.
     Run `npm ci` first.
+.PARAMETER SkipPlaywright
+    Skips the Playwright browser download (e.g. in CI, where no E2E tests run).
 .EXAMPLE
     pwsh -NoProfile -File tools/Install-DevDependencies.ps1
 .NOTES
@@ -15,7 +17,9 @@
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPositionalParameters', '',
     Justification = 'Native commands take positional arguments.')]
 [CmdletBinding()]
-param()
+param(
+    [switch]$SkipPlaywright
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -34,5 +38,7 @@ Install-Module -Name PSScriptAnalyzer -Scope CurrentUser -Repository PSGallery -
     if ($LASTEXITCODE -ne 0) { throw "Installation für Windows PowerShell 5.1 fehlgeschlagen (Exit $LASTEXITCODE)." }
 }
 
-npx playwright install chromium
-if ($LASTEXITCODE -ne 0) { throw "Playwright-Installation fehlgeschlagen (Exit $LASTEXITCODE)." }
+if (-not $SkipPlaywright) {
+    npx playwright install chromium
+    if ($LASTEXITCODE -ne 0) { throw "Playwright-Installation fehlgeschlagen (Exit $LASTEXITCODE)." }
+}

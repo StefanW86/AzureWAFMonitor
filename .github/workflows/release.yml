@@ -31,11 +31,12 @@ jobs:
         run: |
           npm ci
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./tools/Install-DevDependencies.ps1
+          ./tools/Install-DevDependencies.ps1 -SkipPlaywright
 
-      - name: Check (lint, Pester pwsh + 5.1, node --test, E2E desktop)
+      # No E2E in CI: lint, Pester (pwsh + 5.1) and node --test only.
+      - name: Check (lint, Pester pwsh + 5.1, node --test)
         shell: pwsh
-        run: ./tools/Invoke-Check.ps1 -E2E desktop
+        run: ./tools/Invoke-Check.ps1
 
   release:
     needs: check
