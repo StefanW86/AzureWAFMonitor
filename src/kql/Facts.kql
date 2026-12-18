@@ -1,0 +1,2 @@
+WafEvents
+| summarize Count=count() by Bucket=bin(TimeGenerated, {{STEP}}), Action, RuleId, ClientIp, Host, UriPath, Gateway, Policy

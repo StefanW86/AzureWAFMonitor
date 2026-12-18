@@ -1,0 +1,144 @@
+{
+  "spec": "docs/specs/0001-waf-false-positive-dashboard.md",
+  "mode": "large",
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Fundament: Struktur, Prüfskript, Parameter, Modell, HTML-Erzeugung, Demo-Daten",
+      "dependsOn": [],
+      "requirements": [
+        "REQ-01",
+        "REQ-02",
+        "REQ-08",
+        "REQ-09"
+      ],
+      "model": "opus",
+      "status": "done",
+      "commit": "210d28e",
+      "notes": "Review: 1/0/0. Low: src/ps/Resolve-WafTimeRange.ps1:57 [int]-Cast vor Bereichsprüfung -> -Last 99999999999d liefert technische statt deutscher Meldung."
+    },
+    {
+      "id": "T02",
+      "title": "Log-Analytics-Abfrage: Vorab-Checks, KQL, Zeitscheiben, Retry",
+      "dependsOn": [
+        "T01"
+      ],
+      "requirements": [
+        "REQ-03",
+        "REQ-04",
+        "REQ-05",
+        "REQ-06",
+        "REQ-07"
+      ],
+      "model": "opus",
+      "status": "done",
+      "commit": "622c918",
+      "notes": "Review: 2/2/0 (PartialError fehlender Tabelle galt als Kürzung; Candidates/IpRules ohne Kürzungsprüfung). Low: src/ps/Get-WafLogData.ps1:83 Halbierung bis 2,8 min statt Abbruch bei 5 min; src/ps/Invoke-WafQuery.ps1:49 -MaxEvents 500000 gilt als Kürzung. KQL ungeprüft gegen echten Workspace (kein WAF_TEST_WORKSPACE_ID)."
+    },
+    {
+      "id": "T03",
+      "title": "FP-Score, Exclusion-Vorschläge, Terraform-HCL",
+      "dependsOn": [
+        "T01"
+      ],
+      "requirements": [
+        "REQ-10",
+        "REQ-11",
+        "REQ-12",
+        "REQ-13"
+      ],
+      "model": "opus",
+      "status": "done",
+      "commit": "cf117f8",
+      "notes": "Vor Start: Demo-Daten aus T01 korrigiert (4 Kandidaten-Zeilen, sess_* mit 6 Hex, DRS-Gruppennamen; Review vorab 3/3/0). Review: 1/0/0. Low: src/ps/Get-WafExclusionSuggestion.ps1:~45 StartsWith ohne Prüfung Selectors > 1 (bewusst, ungetestet)."
+    },
+    {
+      "id": "T04",
+      "title": "Dashboard-Kern: Kopf, Cross-Filter, Hash, Kacheln, Top-Listen, Leerzustände",
+      "dependsOn": [
+        "T01"
+      ],
+      "requirements": [
+        "REQ-07",
+        "REQ-14",
+        "REQ-15",
+        "REQ-16",
+        "REQ-17",
+        "REQ-19",
+        "REQ-20",
+        "REQ-21"
+      ],
+      "model": "sonnet",
+      "status": "done",
+      "commit": "24d0513",
+      "notes": "Review: 1/1/0 (Hash mit ungültigem Prozent-Encoding warf URIError). Low: tools/Invoke-Check.ps1 -Files a,b per pwsh -File kommt als ein String an. Hinweis T05: aggregate().series ignoriert den Zeitfilter bewusst. E2E-Summen in overview.spec.js hängen an den Demo-Daten (Seed 42) und müssen nach dem Demo-Daten-Fix aus T03 geprüft werden."
+    },
+    {
+      "id": "T05",
+      "title": "Zeitachse mit Brush",
+      "dependsOn": [
+        "T04"
+      ],
+      "requirements": [
+        "REQ-18"
+      ],
+      "model": "sonnet",
+      "status": "done",
+      "commit": "5fe63b9",
+      "notes": "Review: 2/2/0 (Kategorie-Achse ohne leere Buckets; Hervorhebung in Lücken). Fix richtet Demo-Fact-Buckets auf Epoch-Step aus. Visueller Abgleich mit Mockup nicht automatisiert."
+    },
+    {
+      "id": "T06",
+      "title": "Eventsuche und Request-Detail",
+      "dependsOn": [
+        "T03",
+        "T04"
+      ],
+      "requirements": [
+        "REQ-22",
+        "REQ-23"
+      ],
+      "model": "sonnet",
+      "status": "done",
+      "commit": "3b39ed6",
+      "notes": "Review: 0/0/0. hashState.update() liest location.hash (aufeinanderfolgende Actions)."
+    },
+    {
+      "id": "T07",
+      "title": "FP-Kandidaten, Detaildialog, Sammel-Block",
+      "dependsOn": [
+        "T03",
+        "T04"
+      ],
+      "requirements": [
+        "REQ-15",
+        "REQ-24",
+        "REQ-25",
+        "REQ-26"
+      ],
+      "model": "sonnet",
+      "status": "done",
+      "commit": "ce6a102",
+      "notes": "Review: 3/0/0. Low: src/template/app/FpCandidates.js:76 Enter auf Checkbox bubbelt zur Zeile und öffnet Dialog; src/template/app/CopyButton.js:15 ohne navigator.clipboard synchroner TypeError statt Rückmeldung; src/template/app/selection.js:41 Kopf \"0 Exclusions\" bei nur Alternativen. Testfall erste Zeile 942430 statt 942100 (Demo-Score belegt)."
+    },
+    {
+      "id": "T08",
+      "title": "Lieferpaket und README",
+      "dependsOn": [
+        "T02",
+        "T03"
+      ],
+      "requirements": [
+        "REQ-27"
+      ],
+      "model": "sonnet",
+      "status": "done",
+      "commit": "cc78347",
+      "notes": "Review: 2/0/0. Low: README.md Fehlertabelle ohne \"-From muss vor -To liegen\" und \"-To liegt in der Zukunft\" (src/ps/Resolve-WafTimeRange.ps1:44/47); tools/New-ReleaseZip.ps1:42 Dotfile-Filter nur auf Dateinamen, nicht auf Dot-Ordner. package.json version 1.0.0 ergänzt."
+    }
+  ],
+  "closing": {
+    "status": "done",
+    "notes": "8/8 Aufgaben done. Befunde je Stufe (bestätigt/behoben/verworfen): Task-Reviewer 17/17/0 (Lows im Abschluss gebündelt behoben, außer T03 StartsWith ohne Selectors>1 = Entscheidung); code-review 5/5/0; Security-Review 0/0/2 (Konfidenz < 8, HCL-Steuerzeichen trotzdem über code-review behoben; Session-Cookie-Maskierung = Entscheidung); UI-Walk 7/7/0 plus fehlendes full-values-Szenario ergänzt; Abschlussprüfung 2/2/0 (datumsabhängiger E2E, $event). Abschluss: Invoke-Check -E2E all grün (Pester pwsh 142, 5.1 141, E2E 99/99 desktop/narrow/wide), frischer Clone ok, Demo und Release-ZIP ok. Ungeprüft: KQL gegen echten Workspace (kein WAF_TEST_WORKSPACE_ID)."
+  }
+}

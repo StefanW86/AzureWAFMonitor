@@ -1,0 +1,89 @@
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.events-form {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.events-form input {
+  flex: 1;
+  background: #0f1630;
+  border: 1px solid #26314f;
+  border-radius: 8px;
+  color: var(--text);
+  font: inherit;
+  padding: 7px 10px;
+}
+
+.events-count {
+  color: var(--muted);
+  margin: 4px 0 8px;
+}
+
+.events-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.events-table th {
+  background: #141c36;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 8px;
+}
+
+.events-table td {
+  border-bottom: 1px solid #1c2541;
+  padding: 7px 8px;
+  vertical-align: top;
+}
+
+.events tbody tr {
+  cursor: pointer;
+}
+
+.events tbody tr:hover {
+  background: #18213f;
+}
+
+.events-uri {
+  overflow-wrap: anywhere;
+}
+
+.badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-blocked {
+  background: #7f1d1d;
+  color: #fecaca;
+}
+
+.badge-matched {
+  background: #4a3507;
+  color: #fde0a0;
+}
+
+.badge-detected {
+  background: #13305e;
+  color: #bcd4ff;
+}
+
+.badge-neutral {
+  background: #1d2a52;
+  color: #c3d4ff;
+}

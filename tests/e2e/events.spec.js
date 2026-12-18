@@ -1,0 +1,73 @@
+import { expect, openDashboard, test } from './fixtures.js'
+
+const search = (page) => page.getByRole('region', { name: 'Events durchsuchen' })
+const dialog = (page) => page.getByRole('dialog')
+
+async function openBlockedRequest(page) {
+  await openDashboard(page, 'sample')
+  await page.getByRole('searchbox', { name: 'Suchbegriff' }).fill('checkout')
+  await page.keyboard.press('Enter')
+  await expect(search(page).getByText(/^[\d.]+ Events/)).toBeVisible()
+  const row = search(page).getByRole('row').filter({ hasText: 'Blocked' }).first()
+  const cell = row.getByRole('cell').last()
+  await cell.scrollIntoViewIfNeeded()
+  const box = await cell.boundingBox()
+  // Right of the message text, still inside the row.
+  await page.mouse.click(box.x + box.width - 4, box.y + box.height / 2)
+  await expect(dialog(page)).toBeVisible()
+}
+
+test('search by Enter shows the hit count and a click on a blocked row opens the request', async ({
+  page,
+}) => {
+  await openBlockedRequest(page)
+  await expect(dialog(page)).toContainText(/Anomaly Score \d+ · blockiert/)
+  expect(await dialog(page).getByRole('row').count()).toBeGreaterThanOrEqual(3)
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toBeHidden()
+  expect(page.url()).not.toContain('tx=')
+})
+
+test('the client ip in the request detail sets the ip filter and closes the dialog', async ({
+  page,
+}) => {
+  await openBlockedRequest(page)
+  const ip = await dialog(page)
+    .getByRole('button', { name: /^\d+\.\d+\.\d+\.\d+$/ })
+    .innerText()
+  await dialog(page).getByRole('button', { name: ip }).click()
+  await expect(dialog(page)).toBeHidden()
+  await expect(page.getByRole('button', { name: `Filter Client-IP ${ip} entfernen` })).toBeVisible()
+  await expect(page.getByRole('group', { name: 'Events' })).not.toContainText('1.996')
+})
+
+test('the candidate link in the request detail sets cand', async ({ page }) => {
+  await openBlockedRequest(page)
+  await dialog(page)
+    .getByRole('button', { name: /öffnen/ })
+    .first()
+    .click()
+  expect(page.url()).toContain('cand=')
+})
+
+test('a click on an ip in the table filters without opening the request', async ({ page }) => {
+  await openDashboard(page, 'sample')
+  const ip = search(page)
+    .getByRole('button', { name: /^\d+\.\d+\.\d+\.\d+$/ })
+    .first()
+  const text = await ip.innerText()
+  await ip.click()
+  await expect(
+    page.getByRole('button', { name: `Filter Client-IP ${text} entfernen` }),
+  ).toBeVisible()
+  await expect(dialog(page)).toBeHidden()
+})
+
+test('the score of a candidate link uses the German decimal comma', async ({ page }) => {
+  await openBlockedRequest(page)
+  await expect(
+    dialog(page)
+      .getByRole('button', { name: /öffnen/ })
+      .first(),
+  ).toHaveText(/^\d,\d\d · öffnen$/)
+})

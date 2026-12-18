@@ -1,0 +1,24 @@
+[
+  {
+    "Bucket": "2026-12-10T10:00:00Z",
+    "Action": "Blocked",
+    "RuleId": "949110",
+    "ClientIp": "203.0.113.1",
+    "Host": "shop.contoso.example",
+    "UriPath": "/checkout",
+    "Gateway": "agw-prod-weu",
+    "Policy": "waf-pol-shop",
+    "Count": "7"
+  },
+  {
+    "Bucket": "2026-12-10T10:05:00Z",
+    "Action": "Matched",
+    "RuleId": "942100",
+    "ClientIp": "203.0.113.1",
+    "Host": "shop.contoso.example",
+    "UriPath": "/checkout",
+    "Gateway": "agw-prod-weu",
+    "Policy": "waf-pol-shop",
+    "Count": "5"
+  }
+]
