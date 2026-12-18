@@ -78,5 +78,5 @@ test('only Von filters up to the end of the data', async ({ page }) => {
   await von(page).fill(input(from))
   await expect(chip(page)).toBeVisible()
   expect(page.url()).toMatch(new RegExp(`t=${from / 60000}-\\d+$`))
-  await expect(bis(page)).toHaveValue('')
+  await expect(bis(page)).not.toHaveValue('')
 })

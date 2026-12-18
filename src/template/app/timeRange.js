@@ -21,8 +21,9 @@ export function parseInputValue(text, zone) {
  */
 export function resolveRange(fromText, toText, zone, meta) {
   if (!fromText && !toText) return { time: null }
-  const dataFrom = toMinute(meta.from)
-  const dataTo = toMinute(meta.to)
+  // The data range may carry seconds; the range filter works in whole minutes.
+  const dataFrom = Math.floor(toMinute(meta.from))
+  const dataTo = Math.ceil(toMinute(meta.to))
   const from = parseInputValue(fromText, zone) ?? dataFrom
   const to = parseInputValue(toText, zone) ?? dataTo
   if (from >= to) return { error: 'Bis muss nach Von liegen.', field: 'to' }
