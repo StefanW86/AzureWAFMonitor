@@ -115,3 +115,32 @@ test('host and uri in the request detail set their filter and close the dialog',
   await expect(dialog(page)).toBeHidden()
   await expect(page.getByRole('button', { name: `Filter URI ${path} entfernen` })).toBeVisible()
 })
+
+test('the event list pages by 20, keeps the chosen size and returns to page 1 on a filter', async ({
+  page,
+}) => {
+  await openDashboard(page, 'sample')
+  const rows = search(page).locator('tbody tr')
+  const pager = search(page).getByRole('navigation', { name: 'Seiten Events' })
+  await expect(rows).toHaveCount(20)
+  await expect(pager).toContainText(/Zeige 1–20 von [\d.]+/)
+  await expect(pager.getByRole('button', { name: 'Vorherige Seite' })).toBeDisabled()
+  await pager.getByRole('button', { name: 'Nächste Seite' }).click()
+  await expect(pager).toContainText('Zeige 21–40 von')
+  await expect(pager).toContainText('Seite 2 von')
+
+  await pager.getByLabel('Zeilen pro Seite').selectOption('50')
+  await expect(rows).toHaveCount(50)
+  await expect(pager).toContainText('Zeige 1–50 von')
+  await page.reload()
+  await expect(pager.getByLabel('Zeilen pro Seite')).toHaveValue('50')
+  await expect(rows).toHaveCount(50)
+
+  await pager.getByRole('button', { name: 'Letzte Seite' }).click()
+  await expect(pager.getByRole('button', { name: 'Nächste Seite' })).toBeDisabled()
+  await rows
+    .first()
+    .getByRole('button', { name: /^\d+\.\d+\.\d+\.\d+$/ })
+    .click()
+  await expect(pager).toContainText('Zeige 1–')
+})
