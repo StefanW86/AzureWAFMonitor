@@ -72,7 +72,13 @@ test('selected candidates persist and merge into one block per policy', async ({
   await expect(dialog(page).getByRole('tab', { name: 'waf-pol-shop (2)' })).toBeVisible()
   await expect(dialog(page).getByRole('tab')).toHaveCount(1)
   const block = dialog(page).locator('pre')
-  await expect(block).toContainText('# waf-pol-shop · 2 Exclusions · erzeugt 17.12.2026')
+  const generatedAt = await page.evaluate(
+    () => JSON.parse(document.getElementById('waf-data').textContent).meta.generatedAt,
+  )
+  const [year, month, day] = generatedAt.slice(0, 10).split('-')
+  await expect(block).toContainText(
+    `# waf-pol-shop · 2 Exclusions · erzeugt ${day}.${month}.${year}`,
+  )
   expect((await block.textContent()).match(/exclusion \{/g)).toHaveLength(2)
 
   await dialog(page).getByRole('button', { name: 'Block kopieren' }).click()
