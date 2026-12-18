@@ -1,6 +1,6 @@
 # 0002 – Spec: Dashboard – Zeitraum, Klick-Filter, Seiten und Blockgrund
 
-- **Status:** In Progress · **Datum:** 2026-12-18
+- **Status:** Done · **Datum:** 2026-12-18
 - **Quelle:** [Plan 0002](../plans/0002-dashboard-filter-paging-blockgrund.md) · **Fortschritt:** [tasks.json](0002-dashboard-filter-paging-blockgrund.tasks.json)
 - **Größe:** klein (1 Treffer: 5 Aufgaben) → eine Session
 - **Umsetzung:** Skill `stefan:implement`, Branch `feature/0002-dashboard-filter-paging-blockgrund`
