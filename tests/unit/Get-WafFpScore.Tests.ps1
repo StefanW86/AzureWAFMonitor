@@ -25,6 +25,14 @@ Describe 'Get-WafFpScore' {
         @($result.factors.strength) | Should -Be @('stark', 'stark', 'stark', 'stark')
     }
 
+    It 'caps the active hours in the label at the range hours' {
+        $candidate = & $row 5 3 1 25 @('192.0.2.1')
+
+        $result = Get-WafFpScore -Candidate $candidate -RulesByIp @{} -Hours 24
+
+        $result.factors[2].label | Should -Be 'aktiv in 24 von 24 Stunden'
+    }
+
     It 'rates a single IP hitting many rules as low' {
         $candidate = & $row 1 1 1 1 @('192.0.2.66')
 
