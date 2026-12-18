@@ -78,7 +78,7 @@
     }
   ],
   "closing": {
-    "status": "todo",
-    "notes": ""
+    "status": "done",
+    "notes": "T01–T05 umgesetzt. Diät: Buckets als Epoch-Minuten, gemeinsame Datums-Helfer, einfacherer Blockgrund. Befunde je Stufe (bestätigt/behoben/verworfen): code-review 2/2/0, Security-Review 0/0/0, UI-Walk 3/1/0 (2 Low offen: Fehlermeldung verschiebt Filterleiste; URI bricht auf narrow mitten im Wort), Abschlussprüfung grün (Pester pwsh 151, 5.1 150, node 58, E2E 132 auf desktop/narrow/wide)."
   }
 }
